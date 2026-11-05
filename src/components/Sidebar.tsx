@@ -78,6 +78,7 @@ const SUBMENU_ITEMS = {
   accountant: [
     { path: "/accountant/chartOfAccounts", label: "Chart of Accounts" },
     { path: "/accountant/journals", label: "Journal Entries" },
+    { path: "/accountant/fixedassets", label: "Fixed Assets" },
   ],
   reports: [
     { path: "/reports/profitandloss", label: "Profit and Loss" },
