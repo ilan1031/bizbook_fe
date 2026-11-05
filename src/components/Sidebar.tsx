@@ -935,6 +935,8 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
             "Accountant",
             PersonOutlineOutlinedIcon
           )}
+          {perms?.canAccessPath("/banking") &&
+            renderMenuItem("/banking", "Banking", AccountBalanceOutlinedIcon)}
           {renderMenuItem("/reports", "Reports", AssessmentOutlinedIcon)}
           {perms?.isSuperadmin &&
             renderMenuItem("/admin/users", "Users & Access", AdminPanelSettingsOutlinedIcon)}
