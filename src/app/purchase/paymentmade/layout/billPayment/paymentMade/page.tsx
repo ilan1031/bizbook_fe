@@ -1078,7 +1078,7 @@ const CreateBillPayment = (_props?: any) => {
                   variant="outlined"
                   size="small"
                   sx={{
-                    width: "400px",
+                    width: { xs: "100%", md: "400px" },
                     "& .MuiOutlinedInput-root": {
                       fontSize: "13px",
                       borderRadius: "4px",
@@ -1126,7 +1126,7 @@ const CreateBillPayment = (_props?: any) => {
                   error={formik.touched.amount && Boolean((formik.errors.amount as any))}
                   helperText={formik.touched.amount && (formik.errors.amount as any)}
                   sx={{
-                    width: "400px",
+                    width: { xs: "100%", md: "400px" },
                     "& .MuiOutlinedInput-root": {
                       fontSize: "13px",
                       borderRadius: "4px",
@@ -1223,7 +1223,7 @@ const CreateBillPayment = (_props?: any) => {
                 error={formik.touched.date && Boolean((formik.errors.date as any))}
                 helperText={formik.touched.date && (formik.errors.date as any)}
                 sx={{
-                  width: "400px",
+                  width: { xs: "100%", md: "400px" },
                   "& .MuiOutlinedInput-root": {
                     fontSize: "13px",
                     borderRadius: "4px",
@@ -1637,7 +1637,7 @@ const CreateBillPayment = (_props?: any) => {
                   (formik.errors.reference_number as any)
                 }
                 sx={{
-                  width: "400px",
+                  width: { xs: "100%", md: "400px" },
                   "& .MuiOutlinedInput-root": {
                     fontSize: "13px",
                     borderRadius: "4px",
@@ -1696,7 +1696,7 @@ const CreateBillPayment = (_props?: any) => {
                 fullWidth
                 variant="outlined"
                 sx={{
-                  width: "800px",
+                  width: { xs: "100%", md: "800px" },
                   "& .MuiOutlinedInput-root": {
                     borderRadius: "5px",
                     minHeight: "80px",
@@ -1850,7 +1850,7 @@ const CreateBillPayment = (_props?: any) => {
             {/* Additional Fields Section */}
             <Box
               mt={4}
-              sx={{ display: "flex" as const, width: "1000px", color: "gray" }}
+              sx={{ display: "flex" as const, width: { xs: "100%", md: "1000px" }, color: "gray" }}
             >
               <Typography
                 variant="body2"
@@ -1863,7 +1863,7 @@ const CreateBillPayment = (_props?: any) => {
                   display: "flex" as const,
                   alignItems: "center" as const,
                   flexWrap: "wrap" as const,
-                  width: "1000px",
+                  width: { xs: "100%", md: "1000px" },
                   fontSize: "13px",
                 }}
               >

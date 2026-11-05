@@ -1012,7 +1012,7 @@ const EditPurchaseOrderForm = (_props?: any) => {
                         }
                         onBlur={formik.handleBlur}
                         sx={{
-                          width: "400px",
+                          width: { xs: "100%", md: "400px" },
                           "& .MuiOutlinedInput-root": {
                             fontSize: "13px",
                             borderRadius: "4px",
@@ -1056,7 +1056,7 @@ const EditPurchaseOrderForm = (_props?: any) => {
                             variant="outlined"
                             size="small"
                             sx={{
-                              width: "400px",
+                              width: { xs: "100%", md: "400px" },
                               "& .MuiOutlinedInput-root": {
                                 fontSize: "13px",
                                 borderRadius: "4px",
@@ -1089,7 +1089,7 @@ const EditPurchaseOrderForm = (_props?: any) => {
                               shrink: true,
                             }}
                             sx={{
-                              width: "400px",
+                              width: { xs: "100%", md: "400px" },
                               "& .MuiOutlinedInput-root": {
                                 fontSize: "13px",
                                 borderRadius: "4px",
@@ -1130,7 +1130,7 @@ const EditPurchaseOrderForm = (_props?: any) => {
                               shrink: true,
                             }}
                             sx={{
-                              width: "400px",
+                              width: { xs: "100%", md: "400px" },
                               "& .MuiOutlinedInput-root": {
                                 fontSize: "13px",
                                 borderRadius: "4px",

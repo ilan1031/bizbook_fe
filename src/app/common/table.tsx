@@ -2490,7 +2490,7 @@ export default function CustomizedTable({
               left: "50%",
               transform: "translate(-50%, -50%)",
               bgcolor: "background.paper",
-              width: 600,
+              width: { xs: "100%", md: 600 },
               maxWidth: "90%",
               maxHeight: "90vh",
               borderRadius: 1,

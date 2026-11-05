@@ -1225,7 +1225,7 @@ const InvoiceEditPage = (_props?: any) => {
               item
               sx={{
                 display: "flex" as const,
-                width: "500px",
+                width: { xs: "100%", md: "500px" },
                 flexShrink: 0,
               }}
             >
@@ -1272,7 +1272,7 @@ const InvoiceEditPage = (_props?: any) => {
                     horizontal: "left",
                   }}
                   PaperProps={{
-                    sx: { width: "500px", height: "300px", overflow: "none" as const },
+                    sx: { width: { xs: "100%", md: "500px" }, height: "300px", overflow: "none" as const },
                   }}
                 >
                   <CustomerDropDown
@@ -1613,7 +1613,7 @@ const InvoiceEditPage = (_props?: any) => {
                 item
                 sx={{
                   display: "flex" as const,
-                  width: "500px",
+                  width: { xs: "100%", md: "500px" },
                   flexShrink: 0,
                 }}
               >
@@ -1748,7 +1748,7 @@ const InvoiceEditPage = (_props?: any) => {
                 top: "50%",
                 left: "50%",
                 transform: "translate(-50%, -50%)",
-                width: 400,
+                width: { xs: "100%", md: 400 },
                 bgcolor: "background.paper",
                 boxShadow: 24,
                 p: 4,

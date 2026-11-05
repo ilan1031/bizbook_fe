@@ -604,7 +604,7 @@ const ViewComponent = (payData, journalId) => {
         aria-labelledby="responsive-dialog-title"
         sx={{
           "& .MuiPaper-root.MuiDialog-paper": {
-            width: "436px",
+            width: { xs: "100%", md: "436px" },
             position: "absolute" as const,
             top: 0,
             margin: "16px",

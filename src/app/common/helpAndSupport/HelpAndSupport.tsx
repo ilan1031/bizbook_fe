@@ -218,7 +218,7 @@ const HelpAndSupport = ({ open, onClose, headerHeight = 55 }: any) => {
       }}
       PaperProps={{
         sx: {
-          width: 400,
+          width: { xs: "100%", md: 400 },
           maxWidth: "100%",
           top: `${headerHeight}px`,
           height: `calc(100% - ${headerHeight}px)`,

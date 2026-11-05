@@ -334,7 +334,7 @@ export default function View({
               maxWidth="sm"
               sx={{
                 "& .MuiPaper-root.MuiDialog-paper": {
-                  width: "436px",
+                  width: { xs: "100%", md: "436px" },
                   margin: 0,
                   top: "20px", // push it towards the top
                   position: "absolute" as const,

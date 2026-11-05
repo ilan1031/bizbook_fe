@@ -2747,7 +2747,7 @@ const TableAndTotal = ({ formik }: any) => {
 
         {/*Total Calculation Box*/}
         <Box
-          sx={{ bgcolor: "#f9f9fb", width: "500px", ml: 3, borderRadius: 3 }}
+          sx={{ bgcolor: "#f9f9fb", width: { xs: "100%", md: "500px" }, ml: 3, borderRadius: 3 }}
         >
           {/*Sub Total*/}
           <Box

@@ -583,12 +583,12 @@ const Dashboard = (_props?: any) => {
 
       {/* Main Content - Using Flexbox */}
       <Box
-        sx={{ mt: 3, ml: 3, display: "flex" as const, flexDirection: "column" as const, gap: 3 }}
+        sx={{ mt: { xs: 2, md: 3 }, ml: { xs: 1.5, md: 3 }, mr: { xs: 1.5, md: 0 }, display: "flex" as const, flexDirection: "column" as const, gap: 3 }}
       >
         {!hasOrg && (
           <Alert
             severity="info"
-            sx={{ width: "95%" }}
+            sx={{ width: { xs: "100%", md: "95%" } }}
             action={
               <Button color="inherit" size="small" onClick={() => router.push("/organisation/organisationsetuppage")}>
                 Set up organisation
@@ -599,7 +599,7 @@ const Dashboard = (_props?: any) => {
           </Alert>
         )}
         {/* Row 1: Receivables and Payables */}
-        <Box sx={{ display: "flex" as const, gap: 3, width: "95%" }}>
+        <Box sx={{ display: "flex" as const, flexDirection: { xs: "column", md: "row" }, gap: 3, width: { xs: "100%", md: "95%" } }}>
           {/* Receivables Card */}
           <Paper
             elevation={0}
@@ -979,7 +979,7 @@ const Dashboard = (_props?: any) => {
         </Box>
 
         {/* Row 2: Charts - Using Flexbox */}
-        <Box sx={{ display: "flex" as const, gap: 3.2, width: "62.5%", mb: 2 }}>
+        <Box sx={{ display: "flex" as const, flexDirection: { xs: "column", md: "row" }, gap: 3.2, width: { xs: "100%", md: "62.5%" }, mb: 2 }}>
           {/* Income and Expense Chart */}
           <Paper
             elevation={0}
@@ -1282,7 +1282,7 @@ const Dashboard = (_props?: any) => {
               border: "1px solid #e0e0e0",
               borderRadius: 3,
               overflow: "hidden" as const,
-              width: "500px",
+              width: { xs: "100%", md: "500px" },
             }}
           >
             <Box

@@ -82,7 +82,7 @@ const CommentsDrawer = ({ open, onClose, module, ID, recordActors }: any) => {
     >
       <Box
         sx={{
-          width: 400,
+          width: { xs: "100%", md: 400 },
           p: 2,
           display: "flex" as const,
           flexDirection: "column" as const,

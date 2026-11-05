@@ -2256,7 +2256,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
                 position: "fixed" as const,
                 top: "420px",
                 left: "850px",
-                width: "400px",
+                width: { xs: "100%", md: "400px" },
                 height: details?.opening_balance_amount ? "270px" : "220px",
                 borderRadius: 1,
                 boxShadow: 3,

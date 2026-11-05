@@ -78,7 +78,7 @@ const OrderDetails = ({
         sx={{
           backgroundColor: "white",
           padding: "16px",
-          width: "550px",
+          width: { xs: "100%", md: "550px" },
         }}
       >
         {/* Order Details Section */}

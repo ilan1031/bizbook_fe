@@ -352,7 +352,7 @@ export default function AddressManagement({
         onClose={() => setDialogOpen(false)}
         PaperProps={{
           sx: {
-            width: "500px", // Set your custom width here
+            width: { xs: "100%", md: "500px" }, // Set your custom width here
             maxWidth: "90%", // Optional for responsiveness
           },
         }}

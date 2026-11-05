@@ -2384,7 +2384,7 @@ const CustomerAdvance = (_props?: any) => {
               {/* Additional Fields Section */}
               <Box
                 mt={4}
-                sx={{ display: "flex" as const, width: "1000px", color: "gray" }}
+                sx={{ display: "flex" as const, width: { xs: "100%", md: "1000px" }, color: "gray" }}
               >
                 <Typography
                   variant="body2"
@@ -2397,7 +2397,7 @@ const CustomerAdvance = (_props?: any) => {
                     display: "flex" as const,
                     alignItems: "center" as const,
                     flexWrap: "wrap" as const,
-                    width: "1000px",
+                    width: { xs: "100%", md: "1000px" },
                     fontSize: "13px",
                   }}
                 >

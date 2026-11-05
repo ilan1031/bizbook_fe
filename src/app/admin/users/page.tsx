@@ -209,7 +209,7 @@ export default function UsersAccessPage(_props?: any) {
           </Typography>
           <Typography sx={{ fontSize: "18px", fontWeight: 600 }}>Users &amp; Access</Typography>
         </Box>
-        <Box sx={{ display: "flex" as const, alignItems: "center" as const, gap: 1 }}>
+        <Box sx={{ display: "flex" as const, alignItems: "center" as const, gap: 1, flexWrap: "wrap" as const }}>
           {mailChip && (
             <Tooltip title={mailChip.title}>
               <Chip
@@ -229,7 +229,7 @@ export default function UsersAccessPage(_props?: any) {
         </Box>
       </Box>
 
-      <Box sx={{ p: 3 }}>
+      <Box sx={{ p: { xs: 1.5, md: 3 } }}>
         {waitingCodes.length > 0 && (
           <Alert severity="warning" sx={{ mb: 2 }}>
             <Typography sx={{ fontSize: "14px", fontWeight: 600, mb: 0.5 }}>
@@ -241,7 +241,7 @@ export default function UsersAccessPage(_props?: any) {
             ))}
           </Alert>
         )}
-        <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
+        <Tabs value={tab} onChange={(_, v) => setTab(v)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile sx={{ mb: 2 }}>
           <Tab value="pending" label={`Pending approval (${counts.pending || 0})`} sx={{ textTransform: "none" as const }} />
           <Tab value="active" label={`Active (${counts.active || 0})`} sx={{ textTransform: "none" as const }} />
           <Tab value="inactive" label={`Inactive (${counts.inactive || 0})`} sx={{ textTransform: "none" as const }} />

@@ -299,7 +299,7 @@ const MileagePreferencesPage = (_props?: any) => {
         </Box>
 
         {/* Headers */}
-        <Grid container spacing={1} sx={{ mb: 1, backgroundColor:"#f7f7fa",width:"650px",borderBottom:"1px solid #e5e5e5",borderTop:"1px solid #e5e5e5",marginLeft:"-32px"}}>
+        <Grid container spacing={1} sx={{ mb: 1, backgroundColor:"#f7f7fa",width: { xs: "100%", md: "650px" },borderBottom:"1px solid #e5e5e5",borderTop:"1px solid #e5e5e5",marginLeft:"-32px"}}>
         
           <Grid item xs={5}>
             <Typography

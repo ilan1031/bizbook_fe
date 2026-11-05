@@ -626,7 +626,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
         component={Paper}
         sx={{ boxShadow: "none", borderRadius: "0px", mt: 4, ml: 7 }}
       >
-        <Table sx={{ width: 680, boxShadow: "none" }}>
+        <Table sx={{ width: { xs: "100%", md: 680 }, boxShadow: "none" }}>
           <TableHead>
             <TableRow>
               <TableCell
@@ -2019,7 +2019,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
           maxWidth="sm"
           sx={{
             "& .MuiPaper-root.MuiDialog-paper": {
-              width: "436px",
+              width: { xs: "100%", md: "436px" },
               position: "absolute" as const, // Ensure absolute positioning
               top: 0, // Position at the top of the screen
               margin: "16px",
@@ -2067,7 +2067,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
           maxWidth="sm"
           sx={{
             "& .MuiPaper-root.MuiDialog-paper": {
-              width: "436px",
+              width: { xs: "100%", md: "436px" },
               position: "absolute" as const, // Ensure absolute positioning
               top: 0, // Position at the top of the screen
               margin: "16px",
@@ -2105,7 +2105,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
           maxWidth="sm"
           sx={{
             "& .MuiPaper-root.MuiDialog-paper": {
-              width: "436px",
+              width: { xs: "100%", md: "436px" },
               position: "absolute" as const, // Ensure absolute positioning
               top: 0, // Position at the top of the screen
               margin: "16px",

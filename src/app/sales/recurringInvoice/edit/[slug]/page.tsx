@@ -2109,7 +2109,7 @@ const InvoiceCreationPage = (_props?: any) => {
             </Grid>
 
             {/* Combined Input + Search */}
-            <Grid item sx={{ display: "flex" as const, width: "500px", flexShrink: 0 }}>
+            <Grid item sx={{ display: "flex" as const, width: { xs: "100%", md: "500px" }, flexShrink: 0 }}>
               <FormControl
                 sx={{
                   ...formControlStyle.combinedWithButton,
@@ -2147,7 +2147,7 @@ const InvoiceCreationPage = (_props?: any) => {
                   anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
                   transformOrigin={{ vertical: "top", horizontal: "left" }}
                   PaperProps={{
-                    sx: { width: "435px", height: "300px", overflow: "none" as const },
+                    sx: { width: { xs: "100%", md: "435px" }, height: "300px", overflow: "none" as const },
                   }}
                 >
                   <CustomerDropDown
@@ -2519,7 +2519,7 @@ const InvoiceCreationPage = (_props?: any) => {
                 {/* Combined Input + Search */}
                 <Grid
                   item
-                  sx={{ display: "flex" as const, width: "450px", flexShrink: 0 }}
+                  sx={{ display: "flex" as const, width: { xs: "100%", md: "450px" }, flexShrink: 0 }}
                 >
                   <FormControl
                     fullWidth
@@ -3309,7 +3309,7 @@ const InvoiceCreationPage = (_props?: any) => {
             top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            width: 400,
+            width: { xs: "100%", md: 400 },
             bgcolor: "background.paper",
             boxShadow: 24,
             p: 4,

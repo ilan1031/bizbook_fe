@@ -706,7 +706,7 @@ const InvoiceView = ({
           component={Paper}
           sx={{ boxShadow: "none", borderRadius: "0px", mt: 4, ml: 7 }}
         >
-          <Table sx={{ width: 670, boxShadow: "none" }}>
+          <Table sx={{ width: { xs: "100%", md: 670 }, boxShadow: "none" }}>
             <TableHead>
               <TableRow>
                 <TableCell
@@ -2458,7 +2458,7 @@ const InvoiceView = ({
             maxWidth="sm"
             sx={{
               "& .MuiPaper-root.MuiDialog-paper": {
-                width: "436px",
+                width: { xs: "100%", md: "436px" },
                 top: 0,
                 position: "absolute" as const,
               },

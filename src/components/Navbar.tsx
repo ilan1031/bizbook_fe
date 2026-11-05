@@ -171,6 +171,7 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
             variant="h6"
             fontSize={18}
             fontWeight={500}
+            sx={{ display: { xs: "none", sm: "block" } }}
           >
             Books
           </Typography>
@@ -181,7 +182,7 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
           {perms?.can("globalSearch") && <GlobalSearch />}
         </Box>
         {/* Right Side Controls (on a phone the gaps are narrower, so the bar fits 390px) */}
-        <Box display="flex" alignItems="center" ml={{ xs: 1, sm: 4 }}>
+        <Box display="flex" alignItems="center" ml={{ xs: 0, sm: 4 }}>
           <Box>
             {/* Org Dropdown */}
             <Button
@@ -191,7 +192,8 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
                 color: "menu.text.normal",
                 fontSize: 14,
                 cursor: "pointer" as const,
-                mr: 1,
+                mr: { xs: 0, sm: 1 },
+                px: { xs: 0.5, sm: 1 },
                 display: "flex" as const,
                 alignItems: "center" as const,
                 fontWeight: "800" as const,

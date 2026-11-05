@@ -553,7 +553,7 @@ const RecurringInvoicePage = (_props?: any) => {
             flexDirection: "column" as const,
             alignItems: "center" as const,
             mb: 6,
-            width: "400px",
+            width: { xs: "100%", md: "400px" },
             marginLeft: "auto",
             marginRight: "auto",
             mt: 5,

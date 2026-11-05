@@ -451,7 +451,7 @@ const ProjectSelector = (_props?: any) => {
                 display: "flex" as const,
                 flexDirection: "column" as const,
                 gap: 4,
-                width: "550px",
+                width: { xs: "100%", md: "550px" },
               }}
             >
               {/* Customer Name */}
@@ -550,7 +550,7 @@ const ProjectSelector = (_props?: any) => {
                   display: "flex" as const,
                   alignItems: "center" as const,
                   mb: 2,
-                  width: "550px",
+                  width: { xs: "100%", md: "550px" },
                 }}
               >
                 <Box
@@ -591,7 +591,7 @@ const ProjectSelector = (_props?: any) => {
                   display: "flex" as const,
                   alignItems: "center" as const,
                   mb: 2,
-                  width: "550px",
+                  width: { xs: "100%", md: "550px" },
                 }}
               >
                 <Box
@@ -716,7 +716,7 @@ const ProjectSelector = (_props?: any) => {
                   display: "flex" as const,
                   flexDirection: "column" as const,
                   mb: 2,
-                  width: "800px",
+                  width: { xs: "100%", md: "800px" },
                   position: "relative" as const,
                 }}
               >

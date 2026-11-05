@@ -232,3 +232,114 @@ a:hover {
 .MuiTableSortLabel-root:hover {
   background-color: rgba(0, 0, 0, 0.04);
 }
+/* ---- Phones and small tablets (under 900px) ----
+   One set of rules so every screen copes with a narrow window: nothing can push
+   the page sideways, wide tables scroll inside their own box, dialogs use the
+   whole width, and tap targets are big enough for a finger. */
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 899.95px) {
+  /* A table scrolls inside its own container instead of widening the page. */
+  .MuiTableContainer-root,
+  .MuiPaper-root:has(> table),
+  .MuiPaper-root:has(> .MuiTable-root) {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100% !important;
+  }
+  .MuiTable-root {
+    min-width: 640px !important;
+    table-layout: auto !important;
+  }
+  .MuiTable-root th,
+  .MuiTable-root td {
+    white-space: nowrap;
+  }
+
+  /* Dialogs and drawers use the width of the screen. */
+  .MuiDialog-paper {
+    margin: 8px !important;
+    width: calc(100% - 16px) !important;
+    max-width: none !important;
+    max-height: calc(100% - 16px) !important;
+  }
+  .MuiDialog-paperFullScreen {
+    margin: 0 !important;
+    width: 100% !important;
+    max-height: 100% !important;
+  }
+  .MuiDrawer-paperAnchorRight,
+  .MuiDrawer-paperAnchorLeft {
+    max-width: 100vw;
+  }
+  .MuiPopover-paper,
+  .MuiMenu-paper {
+    max-width: calc(100vw - 16px) !important;
+  }
+
+  /* Toolbars and button rows wrap rather than overflow. */
+  .MuiToolbar-root {
+    flex-wrap: wrap;
+  }
+  /* The top bar stays on one row, with compact buttons so everything fits. */
+  .MuiAppBar-root .MuiToolbar-root {
+    flex-wrap: nowrap;
+  }
+  .MuiAppBar-root .MuiIconButton-root,
+  .MuiAppBar-root .MuiButton-root {
+    min-height: 0;
+    min-width: 0;
+  }
+  .MuiAppBar-root .MuiIconButton-root {
+    padding: 5px;
+  }
+  .MuiTabs-root {
+    max-width: 100%;
+  }
+
+  /* Form fields fill their row; buttons are easy to hit. */
+  .MuiTextField-root,
+  .MuiFormControl-root.MuiFormControl-fullWidth {
+    max-width: 100%;
+  }
+  .MuiButton-root,
+  .MuiIconButton-root,
+  .MuiListItemButton-root,
+  .MuiMenuItem-root {
+    min-height: 40px;
+  }
+  .MuiIconButton-sizeSmall {
+    min-width: 40px;
+  }
+
+  /* Long words and numbers don't stretch a card. */
+  .MuiTypography-root,
+  .MuiTableCell-root {
+    overflow-wrap: anywhere;
+  }
+
+  img,
+  svg,
+  canvas,
+  video {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 599.95px) {
+  /* Page padding that suits a phone. */
+  .MuiContainer-root {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+  .MuiGrid-container > .MuiGrid-item {
+    max-width: 100%;
+  }
+  .MuiTableCell-root {
+    padding: 8px 10px !important;
+  }
+}

@@ -125,7 +125,7 @@ const CreateAccountModal = ({ open, onClose, onSuccess, accountId }: any) => {
       fullWidth
       PaperProps={{
         sx: {
-          width: "900px",
+          width: { xs: "100%", md: "900px" },
           maxWidth: "900px",
           height: "auto",
           borderRadius: "0px 8px",

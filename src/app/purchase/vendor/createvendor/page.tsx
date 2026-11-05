@@ -844,7 +844,7 @@ const VendorForm = (_props?: any) => {
             top: "10%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            width: 700,
+            width: { xs: "100%", md: 700 },
             height: "auto",
             p: 3,
             outline: "none",

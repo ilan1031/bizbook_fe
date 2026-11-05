@@ -983,7 +983,7 @@ export default function Print(_props?: any) {
             elevation={3}
             sx={{
               position: "relative" as const,
-              width: "800px",
+              width: { xs: "100%", md: "800px" },
               backgroundColor: "#fff",
               p: 0,
               display: "flex" as const,

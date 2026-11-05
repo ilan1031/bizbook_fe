@@ -1228,7 +1228,7 @@ const fetchDataFixed = async () => {
                   item
                   sx={{
                     display: "flex" as const,
-                    width: "500px",
+                    width: { xs: "100%", md: "500px" },
                     flexShrink: 0,
                   }}
                 >
@@ -1277,7 +1277,7 @@ const fetchDataFixed = async () => {
                       }}
                       PaperProps={{
                         sx: {
-                          width: "500px",
+                          width: { xs: "100%", md: "500px" },
                           height: "300px",
                           overflow: "none" as const,
                         },
@@ -1657,7 +1657,7 @@ const fetchDataFixed = async () => {
                       item
                       sx={{
                         display: "flex" as const,
-                        width: "500px",
+                        width: { xs: "100%", md: "500px" },
                         flexShrink: 0,
                       }}
                     >
@@ -2247,7 +2247,7 @@ const fetchDataFixed = async () => {
             top: "50%",
             left: "50%",
             transform: "translate(-50%, -50%)",
-            width: 400,
+            width: { xs: "100%", md: 400 },
             bgcolor: "background.paper",
             boxShadow: 24,
             p: 4,

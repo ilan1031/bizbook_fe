@@ -135,7 +135,7 @@ const StatusActionModal = ({
           left: "50%",
           transform: "translateX(-50%)",
           m: 0,
-          width: "450px",
+          width: { xs: "100%", md: "450px" },
           maxWidth: "95%",
           borderRadius: "4px",
           p: 0,

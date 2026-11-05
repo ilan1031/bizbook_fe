@@ -2350,7 +2350,7 @@ const MyClientOnlyComponent = (_props?: any) => {
                   sx={{
                     fontSize: "14px",
                     Color: "#408dfb",
-                    width: "400px",
+                    width: { xs: "100%", md: "400px" },
                     marginTop: "10px",
                     display: "flex" as const,
                   }}

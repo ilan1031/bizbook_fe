@@ -38,7 +38,7 @@ export default function PortalResetPassword(_props?: any) {
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex" as const, alignItems: "center" as const, justifyContent: "center" as const, bgcolor: "#f7f7fe", p: 2 }}>
-      <Paper component="form" onSubmit={submit} sx={{ p: 4, width: 400, maxWidth: "100%" }}>
+      <Paper component="form" onSubmit={submit} sx={{ p: 4, width: { xs: "100%", md: 400 }, maxWidth: "100%" }}>
         <Typography variant="h6" fontWeight={600} mb={2}>
           Choose a new password
         </Typography>

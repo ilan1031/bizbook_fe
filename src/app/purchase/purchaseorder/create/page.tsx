@@ -1140,7 +1140,7 @@ const PurchaseOrderForm = (_props?: any) => {
                               fullWidth
                               disabled
                               sx={{
-                                width: "400px",
+                                width: { xs: "100%", md: "400px" },
                                 "& .MuiOutlinedInput-root": {
                                   fontSize: "13px",
                                   borderRadius: "4px",
@@ -1191,7 +1191,7 @@ const PurchaseOrderForm = (_props?: any) => {
                               variant="outlined"
                               size="small"
                               sx={{
-                                width: "400px",
+                                width: { xs: "100%", md: "400px" },
                                 "& .MuiOutlinedInput-root": {
                                   fontSize: "13px",
                                   borderRadius: "4px",
@@ -1233,7 +1233,7 @@ const PurchaseOrderForm = (_props?: any) => {
                                 }
                               }}
                               sx={{
-                                width: "400px",
+                                width: { xs: "100%", md: "400px" },
                                 "& .MuiOutlinedInput-root": {
                                   fontSize: "13px",
                                   borderRadius: "4px",
@@ -1282,7 +1282,7 @@ const PurchaseOrderForm = (_props?: any) => {
                                 }
                               }}
                               sx={{
-                                width: "400px",
+                                width: { xs: "100%", md: "400px" },
                                 "& .MuiOutlinedInput-root": {
                                   fontSize: "13px",
                                   borderRadius: "4px",

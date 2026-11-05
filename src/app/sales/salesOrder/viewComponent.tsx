@@ -1162,7 +1162,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
         component={Paper}
         sx={{ boxShadow: "none", borderRadius: "0px", mt: 4, ml: 7 }}
       >
-        <Table sx={{ width: 670, boxShadow: "none" }}>
+        <Table sx={{ width: { xs: "100%", md: 670 }, boxShadow: "none" }}>
           <TableHead>
             <TableRow>
               <TableCell
@@ -1717,7 +1717,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
           component={Paper}
           sx={{ boxShadow: "none", borderRadius: "0px", mt: 4, ml: 7 }}
         >
-          <Table sx={{ width: 690, boxShadow: "none" }}>
+          <Table sx={{ width: { xs: "100%", md: 690 }, boxShadow: "none" }}>
             <TableHead sx={{ height: "45PX" }}>
               <TableRow>
                 <TableCell
@@ -3063,7 +3063,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
             maxWidth="sm"
             sx={{
               "& .MuiPaper-root.MuiDialog-paper": {
-                width: "436px",
+                width: { xs: "100%", md: "436px" },
                 position: "absolute" as const,
                 top: 0,
               },
@@ -3113,7 +3113,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
             maxWidth="sm"
             sx={{
               "& .MuiPaper-root.MuiDialog-paper": {
-                width: "436px",
+                width: { xs: "100%", md: "436px" },
                 position: "absolute" as const, // Ensure absolute positioning
                 top: 0, // Position at the top of the screen
               },
@@ -3316,7 +3316,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
         maxWidth="sm"
         sx={{
           "& .MuiPaper-root.MuiDialog-paper": {
-            width: "436px",
+            width: { xs: "100%", md: "436px" },
             position: "absolute" as const,
             top: 0,
           },
@@ -3366,7 +3366,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
         maxWidth="sm"
         sx={{
           "& .MuiPaper-root.MuiDialog-paper": {
-            width: "436px",
+            width: { xs: "100%", md: "436px" },
             position: "absolute" as const,
             top: 0,
           },

@@ -61,7 +61,7 @@ const PaymentTermsConfig = (_props?: any) => {
       maxWidth="md"
       PaperProps={{
         sx: {
-          width: "600px",
+          width: { xs: "100%", md: "600px" },
           borderRadius: "8px",
           marginTop: -20,
         },
@@ -91,7 +91,7 @@ const PaymentTermsConfig = (_props?: any) => {
             borderBottom: "1px solid rgba(224, 224, 224, 1)",
             paddingBottom: "8px",
             marginBottom: "16px",
-            width: "500px",
+            width: { xs: "100%", md: "500px" },
           }}
         >
           <Box
@@ -137,7 +137,7 @@ const PaymentTermsConfig = (_props?: any) => {
                   : "1px solid rgba(224, 224, 224, 1)",
               paddingBottom: "16px",
               marginBottom: "16px",
-              width: "500px",
+              width: { xs: "100%", md: "500px" },
               position: "relative" as const,
             }}
             onMouseEnter={() => setHoverIndex(index)}

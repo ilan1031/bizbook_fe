@@ -406,7 +406,7 @@ const VendorSelector = ({
         sx={{
           display: "flex" as const,
           alignItems: "flex-start" as const,
-          width: "600px",
+          width: { xs: "100%", md: "600px" },
         }}
       >
         <Typography
