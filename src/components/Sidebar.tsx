@@ -87,6 +87,9 @@ const SUBMENU_ITEMS = {
     { path: "/reports/generalledger", label: "General Ledger" },
     { path: "/reports/agedreceivables", label: "Aged Receivables" },
     { path: "/reports/agedpayables", label: "Aged Payables" },
+    { path: "/reports/daybook", label: "Day Book" },
+    { path: "/reports/cashflow", label: "Cash Flow" },
+    { path: "/reports/gstsummary", label: "GST Summary" },
     { path: "/reports/inventoryvaluation", label: "Inventory Valuation" },
   ],
 };

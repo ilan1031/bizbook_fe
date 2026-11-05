@@ -18,6 +18,9 @@ const REPORTS = [
   ["General Ledger", "/reports/generalledger"],
   ["Aged Receivables", "/reports/agedreceivables"],
   ["Aged Payables", "/reports/agedpayables"],
+  ["Day Book", "/reports/daybook"],
+  ["Cash Flow", "/reports/cashflow"],
+  ["GST Summary", "/reports/gstsummary"],
   ["Inventory Valuation", "/reports/inventoryvaluation"],
 ];
 
