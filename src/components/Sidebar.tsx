@@ -83,6 +83,10 @@ const SUBMENU_ITEMS = {
     { path: "/reports/profitandloss", label: "Profit and Loss" },
     { path: "/reports/balancesheet", label: "Balance Sheet" },
     { path: "/reports/journalreport", label: "Journal Report" },
+    { path: "/reports/trialbalance", label: "Trial Balance" },
+    { path: "/reports/generalledger", label: "General Ledger" },
+    { path: "/reports/agedreceivables", label: "Aged Receivables" },
+    { path: "/reports/agedpayables", label: "Aged Payables" },
     { path: "/reports/inventoryvaluation", label: "Inventory Valuation" },
   ],
 };

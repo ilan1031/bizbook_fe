@@ -14,6 +14,10 @@ const REPORTS = [
   ["Profit and Loss", "/reports/profitandloss"],
   ["Balance Sheet", "/reports/balancesheet"],
   ["Journal Report", "/reports/journalreport"],
+  ["Trial Balance", "/reports/trialbalance"],
+  ["General Ledger", "/reports/generalledger"],
+  ["Aged Receivables", "/reports/agedreceivables"],
+  ["Aged Payables", "/reports/agedpayables"],
   ["Inventory Valuation", "/reports/inventoryvaluation"],
 ];
 
