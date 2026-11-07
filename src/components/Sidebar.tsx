@@ -57,6 +57,7 @@ const SUBMENU_ITEMS = {
     { path: "/sales/recurringInvoice", label: "Recurring Invoices" },
     { path: "/sales/creditNotes", label: "Credit Notes" },
     { path: "/sales/reminders", label: "Payment Reminders" },
+    { path: "/sales/paymentlinks", label: "Payment Links" },
   ],
   purchase: [
     { path: "/purchase/vendor", label: "Vendors" },
@@ -358,6 +359,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
       "/sales/recurring",
       "/sales/credit",
       "/sales/reminders",
+      "/sales/paymentlinks",
     ],
     "/purchase": [
       "/purchase/vendor",
