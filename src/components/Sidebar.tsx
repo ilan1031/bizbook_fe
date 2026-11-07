@@ -27,6 +27,7 @@ import AddCircleIcon from "@mui/icons-material/AddCircle";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import WarehouseOutlinedIcon from "@mui/icons-material/WarehouseOutlined";
+import SavingsOutlinedIcon from "@mui/icons-material/SavingsOutlined";
 import AccountBalanceOutlinedIcon from "@mui/icons-material/AccountBalanceOutlined";
 import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
@@ -90,6 +91,10 @@ const SUBMENU_ITEMS = {
     { path: "/accountant/budgets", label: "Budgets" },
     { path: "/accountant/periodlock", label: "Period Locking" },
     { path: "/accountant/exchangerates", label: "Exchange Rates" },
+  ],
+  wealth: [
+    { path: "/wealth/investments", label: "Company Investments" },
+    { path: "/wealth/personal", label: "Personal Wealth" },
   ],
   reports: [
     { path: "/reports/profitandloss", label: "Profit and Loss" },
@@ -375,6 +380,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
     "/inventory": ["/inventory", "/inventory/adjustments"],
     "/time": ["/time/timesheets", "/time/projects"],
     "/accountant": ["/accountant/chart", "/accountant/journals"],
+    "/wealth": ["/wealth/investments", "/wealth/personal"],
     "/reports": [
       "/reports/profitandloss",
       "/reports/balancesheet",
@@ -606,6 +612,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
       "/purchase",
       "/time",
       "/accountant",
+      "/wealth",
       "/reports",
       "/inventory",
     ].includes(path);
@@ -949,6 +956,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
             "Accountant",
             PersonOutlineOutlinedIcon
           )}
+          {renderMenuItem("/wealth", "Wealth", SavingsOutlinedIcon)}
           {perms?.canAccessPath("/banking") &&
             renderMenuItem("/banking", "Banking", AccountBalanceOutlinedIcon)}
           {renderMenuItem("/reports", "Reports", AssessmentOutlinedIcon)}
