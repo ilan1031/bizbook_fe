@@ -74,6 +74,7 @@ const SUBMENU_ITEMS = {
     { path: "/inventory/landedcost", label: "Landed Cost" },
     { path: "/inventory/warehouses", label: "Warehouses" },
     { path: "/inventory/transfers", label: "Stock Transfers" },
+    { path: "/inventory/batches", label: "Batch & Serial" },
   ],
   timeTracking: [
     { path: "/time/timesheets", label: "Timesheets" },
