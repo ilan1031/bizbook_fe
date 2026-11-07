@@ -87,6 +87,7 @@ const SUBMENU_ITEMS = {
     { path: "/accountant/fixedassets", label: "Fixed Assets" },
     { path: "/accountant/budgets", label: "Budgets" },
     { path: "/accountant/periodlock", label: "Period Locking" },
+    { path: "/accountant/exchangerates", label: "Exchange Rates" },
   ],
   reports: [
     { path: "/reports/profitandloss", label: "Profit and Loss" },
