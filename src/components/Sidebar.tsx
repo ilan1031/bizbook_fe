@@ -72,6 +72,8 @@ const SUBMENU_ITEMS = {
     { path: "/inventory/adjustments", label: "Adjustments" },
     { path: "/inventory/reorder", label: "Reorder Planning" },
     { path: "/inventory/landedcost", label: "Landed Cost" },
+    { path: "/inventory/warehouses", label: "Warehouses" },
+    { path: "/inventory/transfers", label: "Stock Transfers" },
   ],
   timeTracking: [
     { path: "/time/timesheets", label: "Timesheets" },
