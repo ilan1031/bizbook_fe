@@ -94,7 +94,9 @@ const SUBMENU_ITEMS = {
   ],
   wealth: [
     { path: "/wealth/investments", label: "Company Investments" },
+    { path: "/wealth/networth", label: "Company Net Worth" },
     { path: "/wealth/personal", label: "Personal Wealth" },
+    { path: "/wealth/personal/networth", label: "Personal Net Worth" },
   ],
   reports: [
     { path: "/reports/profitandloss", label: "Profit and Loss" },
@@ -380,7 +382,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
     "/inventory": ["/inventory", "/inventory/adjustments"],
     "/time": ["/time/timesheets", "/time/projects"],
     "/accountant": ["/accountant/chart", "/accountant/journals"],
-    "/wealth": ["/wealth/investments", "/wealth/personal"],
+    "/wealth": ["/wealth/investments", "/wealth/networth", "/wealth/personal"],
     "/reports": [
       "/reports/profitandloss",
       "/reports/balancesheet",
