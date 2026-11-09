@@ -96,8 +96,10 @@ const SUBMENU_ITEMS = {
     { path: "/wealth/investments", label: "Company Investments" },
     { path: "/wealth/networth", label: "Company Net Worth" },
     { path: "/wealth/forecast", label: "Cash Forecast" },
+    { path: "/wealth/goals", label: "Company Goals" },
     { path: "/wealth/personal", label: "Personal Wealth" },
     { path: "/wealth/personal/networth", label: "Personal Net Worth" },
+    { path: "/wealth/personal/goals", label: "Personal Goals" },
   ],
   reports: [
     { path: "/reports/profitandloss", label: "Profit and Loss" },
@@ -383,7 +385,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
     "/inventory": ["/inventory", "/inventory/adjustments"],
     "/time": ["/time/timesheets", "/time/projects"],
     "/accountant": ["/accountant/chart", "/accountant/journals"],
-    "/wealth": ["/wealth/investments", "/wealth/networth", "/wealth/forecast", "/wealth/personal"],
+    "/wealth": ["/wealth/investments", "/wealth/networth", "/wealth/forecast", "/wealth/goals", "/wealth/personal"],
     "/reports": [
       "/reports/profitandloss",
       "/reports/balancesheet",
