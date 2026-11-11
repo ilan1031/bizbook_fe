@@ -219,7 +219,9 @@ const OrganizationPage = (_props?: any) => {
                 {orgData.length &&
                   orgData.map((data, index) => {
                     return (
-                      <React.Fragment key={index}>
+                      <React.Fragment
+                        key={data._id || data.organization_id || index}
+                      >
                         <Paper
                           elevation={0}
                           sx={{

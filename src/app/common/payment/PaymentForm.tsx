@@ -302,7 +302,6 @@ export default function PaymentForm({ callViewAPI, onCancel, invoiceData }: any)
     if (!sendThankYouEmail || selectedEmails.length === 0) return;
     try {
       const emailPayload = {
-        from_email: "noreply@abielan.in",
         to_email: selectedEmails.join(","),
         cc_emails: [] as any[],
         bcc_emails: [] as any[],

@@ -1,6 +1,6 @@
 "use client";
 
-import apiService from "../portalApi";
+import apiService, { portalGet } from "../portalApi";
 import config from "../../../services/config";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -66,6 +66,10 @@ const QuotesTable = (_props?: any) => {
     setDotsAndSkeleton(true);
     setWelcomPg(false);
     setLoadError("");
+    // Read from the session, not from state: on the first load the state
+    // hasn't been filled in yet and the request would be refused.
+    const sessionOrg = portalGet("orgId");
+    const sessionClient = portalGet("clientId");
     try {
       // The server takes the customer and organisation from the portal login.
       const response = await apiService({
@@ -74,7 +78,9 @@ const QuotesTable = (_props?: any) => {
           filter: filterValue,
           page: pageArg + 1, // API is 1-based
           per_page: perPageArg,
+          customer_id: sessionClient,
           limit: perPageArg,
+          organization_id: sessionOrg,
         },
         url: `/api/v1/clientestimates`,
         customBaseUrl: config.SO_Base_url,
@@ -89,6 +95,7 @@ const QuotesTable = (_props?: any) => {
       setTotalCount(response.data.totalCount);
       setHasMore(response.data.page_context.has_more_page);
     } catch (error) {
+      console.error("Failed to fetch quote list:", error);
       setQuoteList([]);
       setTotalCount(0);
       setLoadError(error?.message || "Couldn't load your quotes. Please try again.");

@@ -4,6 +4,7 @@ import {
   Box,
   Typography,
   TextField,
+  Alert,
   Button,
   Card,
   CardContent,
@@ -26,6 +27,14 @@ const Login = (_props?: any) => {
   const params = useParams()!;
   const router = useRouter();
   const org_id = params.orgId;
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    // Sent here from an invitation link that was already used.
+    if (new URLSearchParams(window.location.search).get("notice") === "registered") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setNotice("You've already set your password. Sign in below.");
+    }
+  }, []);
 
   const handleClickShowPassword = () => setShowPassword(!showPassword);
 
@@ -66,6 +75,8 @@ const Login = (_props?: any) => {
         setLoading(false);
       } catch (error) {
         console.log(error, "Error in getting org id for sign in page");
+        // Show the sign-in form anyway, just without the business name.
+        setLoading(false);
       }
     };
     fetchOrg();
@@ -207,6 +218,12 @@ const Login = (_props?: any) => {
               >
                 Sign in
               </Typography>
+
+              {notice && (
+                <Alert severity="info" sx={{ mb: 2 }}>
+                  {notice}
+                </Alert>
+              )}
 
               <Typography
                 variant="body2"
@@ -412,8 +429,9 @@ const Login = (_props?: any) => {
                 )}
                 <Box sx={{ display: "flex" as const, gap: 0.5 }}>
                   <Typography sx={{ fontSize: "14px", fontWeight: "400" as const, textAlign: "center" as const }}>
-                    Don&apos;t have an account? Ask {OrganisationDetails?.org_name || "the business"} to send you a portal
-                    invitation.
+                    This portal is only for customers of{" "}
+                    {OrganisationDetails?.org_name || "this business"}. If
+                    you&apos;re a customer, ask them to send you an invitation.
                   </Typography>
                 </Box>
               </Box>

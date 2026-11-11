@@ -22,8 +22,10 @@ import {
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import InfoOutlineIcon from "@mui/icons-material/InfoOutlined";
+import Image from "next/image";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import Footer from "../components/Footer"
-import apiService, { portalGet } from "../portalApi";
+import apiService, { portalGet, savePortalSession, clearPortalSession, portalLoginPath, decodeJwt, asSignedInPerson } from "../portalApi";
 
 
 const Home = (_props?: any) => {
@@ -41,7 +43,8 @@ const Home = (_props?: any) => {
           method: "GET",
           url: `/api/v1/contact/${client_id}?organization_id=${org_id}`,
         });
-        setUserDetails(response.data.data);
+        console.log("the Response dashboard detail page", response);
+        setUserDetails(asSignedInPerson(response.data.data));
 
         // setLoading(false);
       } catch (error) {
@@ -269,7 +272,7 @@ const Home = (_props?: any) => {
                   mb: 1.5,
                 }}
               >
-                <InfoOutlineIcon sx={{ color: "#212529 !important", mr: 1 }} />{" "}
+                <InfoOutlinedIcon sx={{ color: "#212529 !important", mr: 1 }} />{" "}
                 Upload Documents
               </Box>
             </Box>

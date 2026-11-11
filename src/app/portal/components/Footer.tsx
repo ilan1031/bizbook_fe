@@ -3,7 +3,7 @@ import { Box, Typography, Button } from "@mui/material";
 import PersonPinIcon from "@mui/icons-material/PersonPin";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import React, { useState, useEffect } from "react";
-import apiService, { portalGet } from "../portalApi";
+import apiService, { portalGet, savePortalSession, clearPortalSession, portalLoginPath, decodeJwt, asSignedInPerson } from "../portalApi";
 
 const Footer = (_props?: any) => {
   const [userDetails, setUserDetails] = useState<any>({});
@@ -19,7 +19,8 @@ const Footer = (_props?: any) => {
           method: "GET",
           url: `/api/v1/contact/${client_id}?organization_id=${org_id}`,
         });
-        setUserDetails(response.data.data);
+        console.log("the Response Footer page", response);
+        setUserDetails(asSignedInPerson(response.data.data));
 
         // setLoading(false);
       } catch (error) {
