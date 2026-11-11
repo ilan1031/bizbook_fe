@@ -41,6 +41,7 @@ export default function PrintDocumentPage(_props?: any) {
         setState({
           loading: false,
           doc: toTemplateDoc(kind, raw || {}),
+          docId: (kind === "invoice" ? raw?.invoice_id : raw?.quote_id) || id,
           org: docRes.data.organization || {},
           customer,
           settings: (tplRes.data.data as any)[kind as any],
@@ -73,7 +74,7 @@ export default function PrintDocumentPage(_props?: any) {
         </Alert>
       )}
       <Box sx={{ boxShadow: 2, width: "fit-content", mx: "auto", "@media print": { boxShadow: "none" } }}>
-        <DocumentTemplate doc={state.doc} org={state.org} customer={state.customer} settings={state.settings} />
+        <DocumentTemplate doc={state.doc} org={state.org} customer={state.customer} settings={state.settings} docRef={{ kind, id: state.docId }} />
       </Box>
     </Box>
   );

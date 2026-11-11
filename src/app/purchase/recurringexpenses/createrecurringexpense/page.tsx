@@ -1,5 +1,6 @@
 "use client";
 
+import { yupField } from "../../../../utils/yupField";
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Formik, Form, Field, ErrorMessage, useFormik } from "formik";
 import * as Yup from "yup";
@@ -641,10 +642,7 @@ const RecurringExpense = (_props?: any) => {
       then: (schema) =>
         schema
           .required("GST number is required")
-          .matches(
-            /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
-            "Invalid GST Number format"
-          ),
+          .test("gstin", "Invalid GSTIN", yupField("gstin")),
       otherwise: (schema) => schema.notRequired(),
     }),
   });

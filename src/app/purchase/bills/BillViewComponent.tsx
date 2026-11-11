@@ -1,4 +1,5 @@
 "use client";
+import { useTemplateView } from "../../common/templates/DocumentTemplate";
 import React, { useEffect, useState } from "react";
 import {
   Box,
@@ -452,6 +453,8 @@ const BillManagementApp = ({ journalId }: any) => {
   const [files, setFiles] = useState<any>([]);
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [billDetail, setBillDetail] = useState<any>({});
+  // The organisation's template is the default preview and PDF.
+  const tplView = useTemplateView("bill", billDetail?._id ? billDetail : null, billDetail?.vendor_id, billDetail?.organization, billDetail?._id);
   const [loading, setLoading] = useState<boolean>(true);
   // Set when the bill can't be loaded (not found, another organisation's...).
   const [loadError, setLoadError] = useState<any>("");
@@ -852,7 +855,7 @@ const BillManagementApp = ({ journalId }: any) => {
   };
 
   // PDF View Component
-  const PDFView = (_props?: any) => (
+  const PDFView = (_props?: any) => tplView.use ? tplView.frame : (
     <Paper
       id="pdf-view-container"
       elevation={4}
@@ -1304,7 +1307,7 @@ const BillManagementApp = ({ journalId }: any) => {
   );
 
   // Normal View Component (when PDF view is off)
-  const NormalView = (_props?: any) => (
+  const NormalView = (_props?: any) => tplView.use ? tplView.frame : (
     <Box>
       <Paper
         elevation={4}

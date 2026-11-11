@@ -1,4 +1,5 @@
 "use client";
+import { yupField } from "../../../../../utils/yupField";
 import React, { useEffect, useRef } from "react";
 import {
   Box,
@@ -596,10 +597,7 @@ const RecordExpense = (_props?: any) => {
       then: (schema) =>
         schema
           .required("GST number is required")
-          .matches(
-            /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/,
-            "Invalid GST Number format"
-          ),
+          .test("gstin", "Invalid GSTIN", yupField("gstin")),
       otherwise: (schema) => schema.notRequired(),
     }),
   });

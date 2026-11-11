@@ -344,6 +344,15 @@ const OrganizationPage = (_props?: any) => {
       </Container>
       {/* One menu for every card's ⋮ */}
       <Menu id="org-actions-menu" anchorEl={anchorEl} open={open} onClose={() => setAnchorEl(null)}>
+        <MenuItem
+          onClick={() => {
+            const org = orgData.find((o) => o._id === menuOpenIndex);
+            setAnchorEl(null);
+            if (org) router.push(`/organisation/details?org=${org.organization_id}`);
+          }}
+        >
+          Edit details (GSTIN, address, contact)
+        </MenuItem>
         <MenuItem onClick={() => handleSetDefault()}>Set as default</MenuItem>
         {orgData.find((o) => o._id === menuOpenIndex)?.logo && (
           <MenuItem onClick={handleRemoveLogo}>Remove logo</MenuItem>

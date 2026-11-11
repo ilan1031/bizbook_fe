@@ -1,4 +1,5 @@
 "use client";
+import { validate } from "../../../utils/fieldRules";
 import React, { useRef, useState } from "react";
 import {
   Box,
@@ -102,7 +103,6 @@ const OrganisationSetup = (_props?: any) => {
       .test("pin", "PIN code must be 6 digits.", (v) => !v || /^\d{6}$/.test(v)),
   });
   // GSTIN: state code, PAN, entity number, "Z", check character.
-  const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -126,8 +126,9 @@ const OrganisationSetup = (_props?: any) => {
       });
     }
     const gstIn = isGstRegistered ? String(formData.gst_in || "").trim().toUpperCase() : "";
-    if (isGstRegistered && !GSTIN_RE.test(gstIn)) {
-      newErrors.gst_in = gstIn ? "Enter a valid 15-character GSTIN, e.g. 33ABCDE1234F1Z5." : "GSTIN is required when the business is registered for GST.";
+    const gstProblem = isGstRegistered ? validate("gstin", gstIn) : null;
+    if (isGstRegistered && (!gstIn || gstProblem)) {
+      newErrors.gst_in = gstIn ? gstProblem : "GSTIN is required when the business is registered for GST.";
     }
     setErrors(newErrors);
     if (Object.keys(newErrors).length) return;

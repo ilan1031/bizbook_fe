@@ -335,6 +335,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
             org={organizationData || {}}
             customer={template.customer}
             settings={template.settings}
+            docRef={{ kind: "quote", id: data.quote_id }}
           />
         </Box>
       </Box>

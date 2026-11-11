@@ -370,6 +370,7 @@ const InvoiceView = ({
             org={organizationData || {}}
             customer={template.customer}
             settings={template.settings}
+            docRef={{ kind: "invoice", id: data.invoice_id }}
           />
         </Box>
       </Box>

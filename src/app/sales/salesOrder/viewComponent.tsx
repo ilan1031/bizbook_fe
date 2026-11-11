@@ -1,4 +1,5 @@
 "use client";
+import { useTemplateView } from "../../common/templates/DocumentTemplate";
 import React, { useState } from "react";
 import {
   Box,
@@ -81,6 +82,8 @@ const ScrollableContainer = styled(Box)(({ theme }) => ({
 }));
 
 const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
+  // The organisation's template is the default preview and PDF.
+  const tplView = useTemplateView("sales_order", data, data?.customer_id, organizationData, data?._id);
   const [expandedSection, setExpandedSection] = useState<boolean>(false);
   const [isMoreOptions, setIsMoreOptions] = useState<boolean>(false);
   const [isAttachFiles, setIsAttachFiles] = useState<boolean>(false);
@@ -671,7 +674,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
   };
 
   // PDF View Component
-  const NormalView = (_props?: any) => (
+  const NormalView = (_props?: any) => tplView.use ? tplView.frame : (
     <Paper
       elevation={4}
       id="pdf-view-container"
@@ -1399,7 +1402,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
     </Paper>
   );
 
-  const PDFView = (_props?: any) => (
+  const PDFView = (_props?: any) => tplView.use ? tplView.frame : (
     <Box>
       <Paper
         elevation={4}

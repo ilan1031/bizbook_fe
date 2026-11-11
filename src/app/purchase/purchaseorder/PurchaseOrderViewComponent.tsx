@@ -1,4 +1,5 @@
 "use client";
+import { useTemplateView } from "../../common/templates/DocumentTemplate";
 import React, { useEffect, useState } from "react";
 import {
   Box,
@@ -236,6 +237,8 @@ const BillManagementApp = (_props?: any) => {
   const [isSendOpen, setIsSendOpen] = useState<boolean>(false);
   const [isPdfOpen, setIsPdfOpen] = useState<boolean>(false);
   const [purchaseOrder, setPurchaseOrder] = useState<any>({});
+  // The organisation's template is the default preview and PDF.
+  const tplView = useTemplateView("purchase_order", purchaseOrder?._id ? purchaseOrder : null, purchaseOrder?.vendor_id, purchaseOrder?.organization, purchaseOrder?._id);
   const [loading, setLoading] = useState<boolean>(true);
   const [isZoho, setIsZoho] = useState<boolean>(false);
   const [openDelete, setOpenDelete] = useState<boolean>(false);
@@ -1034,7 +1037,7 @@ const BillManagementApp = (_props?: any) => {
   );
 
   // PDF View Component
-  const PDFView = (_props?: any) => (
+  const PDFView = (_props?: any) => tplView.use ? tplView.frame : (
     <Paper
       id="pdf-view-container"
       elevation={4}
