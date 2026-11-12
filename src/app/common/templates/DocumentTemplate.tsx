@@ -268,6 +268,7 @@ export default function DocumentTemplate({ doc, org: orgProp = {} as any, custom
             <img src={logo} alt="" style={{ maxHeight: 54, maxWidth: 220, marginBottom: 8 }} />
           )}
           <Box sx={{ fontWeight: 700, fontSize: 15, letterSpacing: "0.04em" as const }}>{(org.org_name || "").toUpperCase()}</Box>
+          {org.trade_name && <Box sx={{ fontSize: 12, fontWeight: 600 }}>{org.trade_name}</Box>}
           {(org.tagline || settings.tagline) && <Box sx={{ fontStyle: "italic" as const, fontSize: 11 }}>{org.tagline || settings.tagline}</Box>}
           {orgAddress.map((l) => (
             <Box key={l} sx={{ ...label, fontSize: 11 }}>

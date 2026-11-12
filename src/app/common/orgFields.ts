@@ -8,6 +8,7 @@ export const ORG_FIELD_GROUPS: { title: string; fields: FieldDef[] }[] = [
     title: "Business",
     fields: [
       { key: "org_name", label: "Business name", kind: "business_name", hint: "As it should print on documents, e.g. Sri Lakshmi Traders", required: true, sm: 6 },
+      { key: "trade_name", label: "Trade name", kind: "business_name", hint: "Optional. If you trade under another name, it prints under the business name", sm: 6 },
       { key: "tagline", label: "Tagline", kind: "tagline", hint: "Optional line under the name, e.g. Manufacturer & Distributor", sm: 6 },
       { key: "gst_in", label: "GSTIN", kind: "gstin", hint: "15 characters, e.g. 33AAACB2902M1Z0. Leave empty if not registered for GST", sm: 6 },
       { key: "pan_no", label: "PAN", kind: "pan", hint: "10 characters, e.g. ABCPE1234F", sm: 6 },

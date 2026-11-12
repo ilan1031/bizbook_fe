@@ -289,6 +289,11 @@ const OrganizationPage = (_props?: any) => {
                               <Typography fontWeight={600}>
                                 {data.org_name}
                               </Typography>
+                              {data.trade_name && (
+                                <Typography fontSize={12} color="text.secondary">
+                                  {data.trade_name}
+                                </Typography>
+                              )}
                               <Typography fontSize={12} color="text.secondary">
                                 Organization created on{" "}
                                 {formatDate(data.account_created_date)}
