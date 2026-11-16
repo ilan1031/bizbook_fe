@@ -983,6 +983,8 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
             renderMenuItem("/settings/users", "Staff", GroupAddOutlinedIcon)}
           {perms?.canAccessPath("/approvals") &&
             renderMenuItem("/approvals", "Approvals", AdminPanelSettingsOutlinedIcon)}
+          {perms?.canAccessPath("/settings/webhooks") &&
+            renderMenuItem("/settings/webhooks", "Webhooks", SettingsOutlinedIcon)}
           {perms?.canAccessPath("/settings/apikeys") &&
             renderMenuItem("/settings/apikeys", "API Keys", SettingsOutlinedIcon)}
           {perms?.canAccessPath("/settings/customfields") &&
