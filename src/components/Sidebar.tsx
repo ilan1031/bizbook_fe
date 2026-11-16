@@ -62,6 +62,7 @@ const SUBMENU_ITEMS = {
     { path: "/sales/ewaybills", label: "E-way Bills" },
     { path: "/banking/cheques", label: "Post-dated Cheques" },
     { path: "/sales/retainers", label: "Retainer Invoices" },
+    { path: "/sales/statements", label: "Customer Statements" },
   ],
   purchase: [
     { path: "/purchase/vendor", label: "Vendors" },
@@ -381,6 +382,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
       "/sales/ewaybills",
       "/banking/cheques",
       "/sales/retainers",
+      "/sales/statements",
     ],
     "/purchase": [
       "/purchase/vendor",
