@@ -2277,13 +2277,17 @@ export default function InvoiceItemTable({formik}: any) {
         </Box>
 
         {/* Table Rows */}
+        {/* Called as a function, not rendered as <InvoiceRow />: a component defined
+            inside this one gets a new identity on every keystroke, so React would
+            rebuild the row and the box you are typing in would lose focus. */}
         {formik.values.line_items.map((item, index) => (
-          <InvoiceRow
-            key={index}
-            item={item}
-            index={index}
-            canDelete={formik.values.line_items.length > 1 || index === formik.values.line_items.length - 1}
-          />
+          <React.Fragment key={index}>
+            {InvoiceRow({
+              item,
+              index,
+              canDelete: formik.values.line_items.length > 1 || index === formik.values.line_items.length - 1,
+            })}
+          </React.Fragment>
         ))}
       </Box>
 
