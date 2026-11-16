@@ -10,9 +10,11 @@ import {
   Checkbox,
   Chip,
   CircularProgress,
+  FormControlLabel,
   MenuItem,
   Paper,
   Stack,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -43,6 +45,10 @@ export default function RemindersPage(_props?: any) {
   const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState<boolean>(false);
   const [outcome, setOutcome] = useState<any[]>([]);
+  const canAuto = perms?.can("paymentReminders", "edit");
+  const [auto, setAuto] = useState<any>({ enabled: false, days: [1, 7, 14] });
+  const [autoDays, setAutoDays] = useState("1, 7, 14");
+  const [autoErr, setAutoErr] = useState("");
 
   useEffect(() => {
     // Browser-only value, read after the first render.
@@ -68,6 +74,31 @@ export default function RemindersPage(_props?: any) {
   useEffect(() => {
     load();
   }, [load]);
+
+  const loadAuto = useCallback(async () => {
+    if (!orgId) return;
+    try {
+      const res = await apiService({ method: "GET", url: "/api/v1/reminders/auto", params: { org_id: orgId } });
+      setAuto(res.data?.data);
+      setAutoDays((res.data?.data?.days || []).join(", "));
+    } catch {
+      /* the panel just stays off */
+    }
+  }, [orgId]);
+  useEffect(() => {
+    loadAuto();
+  }, [loadAuto]);
+  const saveAuto = async (enabled: boolean) => {
+    setAutoErr("");
+    try {
+      const days = autoDays.split(",").map((x) => x.trim()).filter(Boolean).map(Number);
+      const res = await apiService({ method: "PUT", url: "/api/v1/reminders/auto", data: { org_id: orgId, enabled, days } });
+      showMessage?.(res.data?.message || "Saved", "success");
+      loadAuto();
+    } catch (e: any) {
+      setAutoErr(e?.message || "Couldn't save");
+    }
+  };
 
   const sendable = (rows || []).filter((r) => r.can_send);
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
@@ -101,6 +132,15 @@ export default function RemindersPage(_props?: any) {
       </Box>
       <Box sx={{ p: { xs: 1.5, md: 3 } }}>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+          <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ md: "center" }}>
+            <FormControlLabel control={<Switch checked={!!auto.enabled} disabled={!canAuto} onChange={(e) => saveAuto(e.target.checked)} />} label="Send reminders automatically every morning" />
+            <TextField size="small" label="On these days from the due date" value={autoDays} disabled={!canAuto} onChange={(e) => setAutoDays(e.target.value)} helperText="Negative is before the due date, e.g. -3, 1, 7, 14" sx={{ minWidth: 260 }} />
+            {canAuto && <Button size="small" variant="outlined" onClick={() => saveAuto(!!auto.enabled)} sx={{ textTransform: "none" }}>Save days</Button>}
+          </Stack>
+          {autoErr && <Alert severity="error" sx={{ mt: 1 }}>{autoErr}</Alert>}
+          {auto.last_run_at && <Typography sx={{ fontSize: "12px", color: "#6c718a", mt: 1 }}>Last run {dayjs(auto.last_run_at).format("DD-MM-YYYY HH:mm")}: {auto.last_run_sent} sent</Typography>}
+        </Paper>
         {!emailReady && <Alert severity="warning" sx={{ mb: 2 }}>Email isn&apos;t set up yet, so reminders can&apos;t be sent.</Alert>}
         {outcome.length > 0 && (
           <Alert severity="info" onClose={() => setOutcome([])} sx={{ mb: 2 }}>
