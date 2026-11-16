@@ -91,6 +91,7 @@ const SUBMENU_ITEMS = {
     { path: "/accountant/budgets", label: "Budgets" },
     { path: "/accountant/periodlock", label: "Period Locking" },
     { path: "/accountant/exchangerates", label: "Exchange Rates" },
+    { path: "/accountant/audittrail", label: "Audit Trail" },
   ],
   wealth: [
     { path: "/wealth/investments", label: "Company Investments" },
@@ -112,6 +113,7 @@ const SUBMENU_ITEMS = {
     { path: "/reports/daybook", label: "Day Book" },
     { path: "/reports/cashflow", label: "Cash Flow" },
     { path: "/reports/gstsummary", label: "GST Summary" },
+    { path: "/reports/gstreturns", label: "GST Returns" },
     { path: "/reports/inventoryvaluation", label: "Inventory Valuation" },
   ],
 };
@@ -967,6 +969,8 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
           {renderMenuItem("/reports", "Reports", AssessmentOutlinedIcon)}
           {perms?.isSuperadmin &&
             renderMenuItem("/admin/users", "Users & Access", AdminPanelSettingsOutlinedIcon)}
+          {perms?.isSuperadmin &&
+            renderMenuItem("/admin/accounts", "All Accounts", AdminPanelSettingsOutlinedIcon)}
           {perms?.canAccessPath("/settings/users") &&
             renderMenuItem("/settings/users", "Staff", GroupAddOutlinedIcon)}
 

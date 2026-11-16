@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import "../styles/globals.css";
 import { SnackbarProvider } from "../components/SnackbarProvider";
 import FieldGuard from "../components/FieldGuard";
+import ViewAsBanner from "../components/ViewAsBanner";
 import { styled } from "@mui/material/styles";
 import AuthGuard from "../services/AuthGuard";
 import { PermissionProvider } from "../services/PermissionProvider";
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: any) {
           >
             <SnackbarProvider>
               <FieldGuard />
+              <ViewAsBanner />
               {isPortal ? children : <AuthGuard>{children}</AuthGuard>}
             </SnackbarProvider>
           </Box>

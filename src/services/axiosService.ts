@@ -32,7 +32,7 @@ export const signOutReason = (): string | null => {
 };
 
 export const endSession = (reason?: string) => {
-  ["token", "organization_id", "user_name"].forEach((k) => localStorage.removeItem(k));
+  ["token", "organization_id", "user_name", "view_as_org", "view_as_label", "view_as_prev_org"].forEach((k) => localStorage.removeItem(k));
   try {
     if (reason) sessionStorage.setItem(SIGN_OUT_KEY, reason);
   } catch {
@@ -68,6 +68,13 @@ const createAxiosInstance = (baseURL: string, contentType = "application/json"):
 
   instance.interceptors.request.use((config) => {
     config.headers["X-Device-Id"] = deviceId();
+    // Superadmin "view as": read-only access to the organisation being viewed.
+    try {
+      const viewing = localStorage.getItem("view_as_org");
+      if (viewing) config.headers["X-View-As-Org"] = viewing;
+    } catch {
+      // Storage can be blocked.
+    }
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
