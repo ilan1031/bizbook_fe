@@ -978,6 +978,8 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
             "Accountant",
             PersonOutlineOutlinedIcon
           )}
+          {(perms?.canAccessPath("/time/projects") || perms?.canAccessPath("/time/timesheets")) &&
+            renderMenuItem("/time", "Time Tracking", AccessTimeOutlinedIcon)}
           {renderMenuItem("/wealth", "Wealth", SavingsOutlinedIcon)}
           {perms?.canAccessPath("/payroll") &&
             renderMenuItem("/payroll", "Payroll", GroupAddOutlinedIcon)}
