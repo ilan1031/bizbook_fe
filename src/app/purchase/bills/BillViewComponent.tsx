@@ -52,6 +52,7 @@ import { useSnackbar } from "../../../components/SnackbarProvider";
 import html2pdf from "html2pdf.js";
 import formatCurrency from "../../common/FormatCurrency";
 import { billStatusBlock } from "../../common/docLock";
+import DocExtras from "../../../components/DocExtras";
 
 const AddButton = styled(Button)(({ theme }) => ({
   backgroundColor: "#4CAF50",
@@ -2802,6 +2803,7 @@ const BillManagementApp = ({ journalId }: any) => {
             </div>
             {!showPDFView && <NormalView />}
           </Box>
+          <DocExtras module="bill" recordId={billDetail?.bill_number} amount={Number(billDetail?.total || 0)} label={billDetail?.bill_number} />
           <BillSection />
         </>
       )}
