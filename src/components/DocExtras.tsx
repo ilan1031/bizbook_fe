@@ -20,6 +20,8 @@ export default function DocExtras({ module, recordId, amount, label }: { module:
   const [values, setValues] = useState<any>({});
   const [err, setErr] = useState("");
   const [approval, setApproval] = useState<any | null>(null);
+  const [centres, setCentres] = useState<any[]>([]);
+  const [centreId, setCentreId] = useState("");
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -45,7 +47,30 @@ export default function DocExtras({ module, recordId, amount, label }: { module:
       setApproval(null);
     }
   }, [orgId, recordId, module, amount, perms]);
+  const loadCentres = useCallback(async () => {
+    if (!orgId || !recordId || !["invoice", "bill", "expense"].includes(module) || !perms?.can("costCentres", "view")) return;
+    try {
+      const [list, mine] = await Promise.all([
+        apiService({ method: "GET", url: "/api/v1/cost-centres", params: { org_id: orgId } }),
+        apiService({ method: "GET", url: "/api/v1/cost-centres/assignment", params: { org_id: orgId, module, record_id: recordId } }),
+      ]);
+      setCentres((list.data?.data || []).filter((c: any) => c.active || c._id === mine.data?.data?.centre_id));
+      setCentreId(mine.data?.data?.centre_id || "");
+    } catch {
+      setCentres([]);
+    }
+  }, [orgId, recordId, module, perms]);
+  const tag = async (id: string) => {
+    try {
+      await apiService({ method: "PUT", url: "/api/v1/cost-centres/assign", data: { org_id: orgId, module, record_id: recordId, centre_id: id || null } });
+      setCentreId(id);
+      showMessage?.(id ? "Cost centre set" : "Cost centre removed", "success");
+    } catch (e: any) {
+      showMessage?.(e?.message || "Couldn't set the cost centre", "error");
+    }
+  };
   useEffect(() => {
+    loadCentres();
     loadFields();
     loadApproval();
   }, [loadFields, loadApproval]);
@@ -82,6 +107,15 @@ export default function DocExtras({ module, recordId, amount, label }: { module:
           {["none", "rejected", "cancelled"].includes(approval.status) && perms?.can("approvals", "create") && (
             <Button size="small" variant="outlined" onClick={ask} sx={{ textTransform: "none" }}>Send for approval</Button>
           )}
+        </Paper>
+      )}
+      {centres.length > 0 && (
+        <Paper variant="outlined" sx={{ p: 1.5, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
+          <Typography sx={{ fontSize: "13px", fontWeight: 600 }}>Cost centre</Typography>
+          <TextField select size="small" disabled={!perms?.can("costCentres", "edit")} value={centreId} onChange={(e) => tag(e.target.value)} sx={{ minWidth: 200 }}>
+            <MenuItem value="">None</MenuItem>
+            {centres.map((c) => <MenuItem key={c._id} value={c._id}>{c.name}</MenuItem>)}
+          </TextField>
         </Paper>
       )}
       {defs.length > 0 && (

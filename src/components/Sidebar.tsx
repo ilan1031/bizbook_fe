@@ -94,6 +94,7 @@ const SUBMENU_ITEMS = {
     { path: "/accountant/budgets", label: "Budgets" },
     { path: "/accountant/periodlock", label: "Period Locking" },
     { path: "/accountant/exchangerates", label: "Exchange Rates" },
+    { path: "/accountant/costcentres", label: "Cost Centres" },
     { path: "/accountant/audittrail", label: "Audit Trail" },
   ],
   wealth: [
