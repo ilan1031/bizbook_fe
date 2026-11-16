@@ -122,6 +122,7 @@ const SUBMENU_ITEMS = {
     { path: "/reports/gstsummary", label: "GST Summary" },
     { path: "/reports/gstreturns", label: "GST Returns" },
     { path: "/reports/lateinterest", label: "Late Payment Interest" },
+    { path: "/reports/consolidated", label: "All Organisations" },
     { path: "/reports/inventoryvaluation", label: "Inventory Valuation" },
   ],
 };
