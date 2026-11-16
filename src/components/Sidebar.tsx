@@ -59,6 +59,8 @@ const SUBMENU_ITEMS = {
     { path: "/sales/creditNotes", label: "Credit Notes" },
     { path: "/sales/reminders", label: "Payment Reminders" },
     { path: "/sales/paymentlinks", label: "Payment Links" },
+    { path: "/sales/ewaybills", label: "E-way Bills" },
+    { path: "/banking/cheques", label: "Post-dated Cheques" },
   ],
   purchase: [
     { path: "/purchase/vendor", label: "Vendors" },
@@ -114,6 +116,7 @@ const SUBMENU_ITEMS = {
     { path: "/reports/cashflow", label: "Cash Flow" },
     { path: "/reports/gstsummary", label: "GST Summary" },
     { path: "/reports/gstreturns", label: "GST Returns" },
+    { path: "/reports/lateinterest", label: "Late Payment Interest" },
     { path: "/reports/inventoryvaluation", label: "Inventory Valuation" },
   ],
 };
@@ -373,6 +376,8 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
       "/sales/credit",
       "/sales/reminders",
       "/sales/paymentlinks",
+      "/sales/ewaybills",
+      "/banking/cheques",
     ],
     "/purchase": [
       "/purchase/vendor",
