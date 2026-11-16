@@ -78,6 +78,7 @@ import { el } from "date-fns/locale";
 import LoopIcon from "@mui/icons-material/Loop";
 import { invoiceStatusBlock } from "../../common/docLock";
 import { useParams } from "react-router-dom";
+import DocExtras from "../../../components/DocExtras";
 
 const AddButton = styled(Button)(({ theme }) => ({
   backgroundColor: "#4CAF50",
@@ -2451,6 +2452,8 @@ const InvoiceView = ({
           >
             <PDFView />
           </Box>
+
+          <DocExtras module="invoice" recordId={data?.invoice_id} amount={Number(data?.total || 0)} label={data?.invoice_number} />
 
           <BillSection />
 

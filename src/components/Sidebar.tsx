@@ -61,6 +61,7 @@ const SUBMENU_ITEMS = {
     { path: "/sales/paymentlinks", label: "Payment Links" },
     { path: "/sales/ewaybills", label: "E-way Bills" },
     { path: "/banking/cheques", label: "Post-dated Cheques" },
+    { path: "/sales/retainers", label: "Retainer Invoices" },
   ],
   purchase: [
     { path: "/purchase/vendor", label: "Vendors" },
@@ -378,6 +379,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
       "/sales/paymentlinks",
       "/sales/ewaybills",
       "/banking/cheques",
+      "/sales/retainers",
     ],
     "/purchase": [
       "/purchase/vendor",
@@ -978,6 +980,10 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
             renderMenuItem("/admin/accounts", "All Accounts", AdminPanelSettingsOutlinedIcon)}
           {perms?.canAccessPath("/settings/users") &&
             renderMenuItem("/settings/users", "Staff", GroupAddOutlinedIcon)}
+          {perms?.canAccessPath("/approvals") &&
+            renderMenuItem("/approvals", "Approvals", AdminPanelSettingsOutlinedIcon)}
+          {perms?.canAccessPath("/settings/customfields") &&
+            renderMenuItem("/settings/customfields", "Custom Fields", SettingsOutlinedIcon)}
 
           {/* Shortcuts section */}
           {/* {!collapsed && renderShortcutsList()} */}
