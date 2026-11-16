@@ -234,7 +234,7 @@ export default function DocumentTemplate({ doc, org: orgProp = {} as any, custom
             <MenuItem
               onClick={() => {
                 setMenuAnchor(null);
-                window.location.href = `/organisation/details?org=${orgId}`;
+                window.location.href = `/settings/organisation?org=${orgId}`;
               }}
             >
               Organisation details &amp; logo

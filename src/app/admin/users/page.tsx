@@ -434,7 +434,8 @@ function ManageUserDialog({ user, catalog, onClose, onSave, onRemoveIp }: any) {
 
   const groups = useMemo(() => {
     const map = new Map();
-    catalog.forEach((p) => map.set(p.group, [...(map.get(p.group) || []), p]));
+    // Field-by-field pages (the user's own profile) have their own section below the table.
+    catalog.filter((p) => !p.fieldLevel).forEach((p) => map.set(p.group, [...(map.get(p.group) || []), p]));
     return [...map.entries()];
   }, [catalog]);
 
@@ -461,11 +462,20 @@ function ManageUserDialog({ user, catalog, onClose, onSave, onRemoveIp }: any) {
     setPerms(() => {
       const next: any = {};
       catalog.forEach((p) => {
-        const a = p.actions.filter((x) => actions.includes(x));
-        if (a.length) next[p.key] = a;
+        // Profile fields come with edit access ("Full access"), not with view-only.
+        const a = p.fieldLevel ? (actions.includes("edit") ? [...p.actions] : []) : p.actions.filter((x) => actions.includes(x));
+        if (a.length) next[p.key] = p.fieldLevel ? ["view", ...a] : a;
       });
       return next;
     });
+
+  const fieldPage = catalog.find((p) => p.fieldLevel);
+  const fieldOn = (action) => (perms[fieldPage?.key] || []).includes(action);
+  const toggleField = (action) => {
+    const current = (perms[fieldPage.key] || []).filter((a) => a !== "view");
+    const next = current.includes(action) ? current.filter((a) => a !== action) : [...current, action];
+    setPage(fieldPage.key, next.length ? ["view", ...next] : []);
+  };
 
   const limitNum = Number(ipLimit);
   const limitValid =
@@ -678,6 +688,22 @@ function ManageUserDialog({ user, catalog, onClose, onSave, onRemoveIp }: any) {
             ))}
           </TableBody>
         </Table>
+        {fieldPage && (
+          <Box sx={{ mt: 2.5 }}>
+            <Typography sx={{ fontSize: "14px", fontWeight: 600 }}>My Profile: fields this user may change</Typography>
+            <Typography sx={{ fontSize: "12px", color: "#6c718a", mb: 1 }}>
+              Each one is switched on separately. A field that is off is shown to the user but locked, and the server refuses a change to it.
+            </Typography>
+            <Box sx={{ display: "grid" as const, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 0.5 }}>
+              {fieldPage.fields.map((f) => (
+                <Box key={f.key} sx={{ display: "flex" as const, alignItems: "center" as const, justifyContent: "space-between" as const, border: "1px solid #e3e5ec", borderRadius: 1, px: 1.5 }}>
+                  <Typography sx={{ fontSize: "13px" }}>{f.label}</Typography>
+                  <Switch size="small" checked={fieldOn(f.key)} onChange={() => toggleField(f.key)} inputProps={{ "aria-label": `Can change ${f.label}` }} />
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        )}
         {status !== "active" && (
           <Alert severity="info" sx={{ mt: 2 }}>
             This user can&apos;t sign in while their account is {status}. Permissions are kept for

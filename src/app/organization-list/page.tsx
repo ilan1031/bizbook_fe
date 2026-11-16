@@ -19,6 +19,7 @@ import Button from "../common/btn/Button";
 import apiService from "../../services/axiosService";
 import { useSnackbar } from "../../components/SnackbarProvider";
 import { useRouter } from "next/navigation";
+import { usePermissions } from "../../services/PermissionProvider";
 import { LOGO_ACCEPT, saveOrgLogo, uploadOrgLogo } from "../common/OrgLogoField";
 const OrganizationPage = (_props?: any) => {
   const [menuOpenIndex, setMenuOpenIndex] = useState<any>(null);
@@ -28,6 +29,7 @@ const OrganizationPage = (_props?: any) => {
   const [orgData, setOrgData] = useState<any>([]);
   const [adminData, setAdminData] = useState<any>({});
   const router = useRouter();
+  const perms = usePermissions();
   useEffect(() => {
     getOrg();
     getUserData();
@@ -351,15 +353,17 @@ const OrganizationPage = (_props?: any) => {
       </Container>
       {/* One menu for every card's ⋮ */}
       <Menu id="org-actions-menu" anchorEl={anchorEl} open={open} onClose={() => setAnchorEl(null)}>
+        {perms?.can("orgProfile", "view") && (
         <MenuItem
           onClick={() => {
             const org = orgData.find((o) => o._id === menuOpenIndex);
             setAnchorEl(null);
-            if (org) router.push(`/organisation/details?org=${org.organization_id}`);
+            if (org) router.push(`/settings/organisation?org=${org.organization_id}`);
           }}
         >
           Edit details (GSTIN, address, contact)
         </MenuItem>
+        )}
         <MenuItem onClick={() => handleSetDefault()}>Set as default</MenuItem>
         {orgData.find((o) => o._id === menuOpenIndex)?.logo && (
           <MenuItem onClick={handleRemoveLogo}>Remove logo</MenuItem>

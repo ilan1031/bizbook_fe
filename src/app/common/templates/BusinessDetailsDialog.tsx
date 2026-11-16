@@ -7,6 +7,7 @@
 import React, { useMemo, useState } from "react";
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Link as MuiLink, TextField, Typography } from "@mui/material";
 import apiService from "../../../services/axiosService";
+import { usePermissions } from "../../../services/PermissionProvider";
 import { validate, normalize } from "../../../utils/fieldRules";
 import { ORG_FIELD_GROUPS, ORG_FIELDS } from "../orgFields";
 
@@ -23,6 +24,9 @@ type Props = {
 const str = (v: any) => (v === undefined || v === null ? "" : String(v));
 
 export default function BusinessDetailsDialog({ open, onClose, org, orgId, docRef, hasOverride, onSaved }: Props) {
+  const perms = usePermissions();
+  const canAll = Boolean(perms?.can("orgProfile", "edit"));
+  const canOne = Boolean(perms?.can("templates", "edit"));
   const initial = useMemo(() => Object.fromEntries(ORG_FIELDS.map((f) => [f.key, str(org?.[f.key])])), [org]);
   const [values, setValues] = useState<Record<string, string>>(initial);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -100,6 +104,15 @@ export default function BusinessDetailsDialog({ open, onClose, org, orgId, docRe
           Choose <b>Apply to all documents</b> to change your organisation&apos;s details everywhere, or <b>Only this document</b> to change just what prints on this one.
           {hasOverride && " This document currently uses its own details."}
         </Alert>
+        {(!canAll || !canOne) && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            {!canAll && !canOne
+              ? "You can't change these details. Ask your administrator to allow Organisation Details and Invoice & Quote Templates."
+              : !canAll
+                ? "You can change this document only. Changing the organisation's details for all documents isn't allowed for your account."
+                : "You can change the organisation's details for all documents, but not just this one."}
+          </Alert>
+        )}
         {ORG_FIELD_GROUPS.map((group) => (
           <Box key={group.title} sx={{ mb: 2 }}>
             <Typography sx={{ fontWeight: 600, fontSize: "13px", mb: 1 }}>{group.title}</Typography>
@@ -133,20 +146,20 @@ export default function BusinessDetailsDialog({ open, onClose, org, orgId, docRe
         ))}
         {error && !error.field && <Alert severity="error">{error.message}</Alert>}
         <Typography sx={{ fontSize: "12px", color: "#6c718a" }}>
-          More settings, including the logo: <MuiLink href={`/organisation/details?org=${orgId}`}>Organisation details</MuiLink>
+          More settings, including the logo: <MuiLink href={`/settings/organisation?org=${orgId}`}>Organisation details</MuiLink>
         </Typography>
       </DialogContent>
       <DialogActions sx={{ flexWrap: "wrap", gap: 1, px: 3, py: 1.5 }}>
         {hasOverride && (
-          <Button onClick={reset} disabled={Boolean(busy)} color="warning" sx={{ textTransform: "none", mr: "auto" }}>
+          <Button onClick={reset} disabled={Boolean(busy) || !canOne} color="warning" sx={{ textTransform: "none", mr: "auto" }}>
             {busy === "reset" ? "Resetting…" : "Use organisation details for this document"}
           </Button>
         )}
         <Button onClick={onClose} disabled={Boolean(busy)} sx={{ textTransform: "none" }}>Cancel</Button>
-        <Button variant="outlined" onClick={() => send("one")} disabled={Boolean(busy)} sx={{ textTransform: "none", fontWeight: 600 }}>
+        <Button variant="outlined" onClick={() => send("one")} disabled={Boolean(busy) || !canOne} sx={{ textTransform: "none", fontWeight: 600 }}>
           {busy === "one" ? "Saving…" : "Only this document"}
         </Button>
-        <Button variant="contained" onClick={() => send("all")} disabled={Boolean(busy) || changed.length === 0} sx={{ textTransform: "none", fontWeight: 600 }}>
+        <Button variant="contained" onClick={() => send("all")} disabled={Boolean(busy) || changed.length === 0 || !canAll} sx={{ textTransform: "none", fontWeight: 600 }}>
           {busy === "all" ? "Saving…" : "Apply to all documents"}
         </Button>
       </DialogActions>

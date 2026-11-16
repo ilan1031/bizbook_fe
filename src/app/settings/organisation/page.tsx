@@ -3,12 +3,13 @@
 // Organisation details: the business name, address, contact details, GSTIN and
 // PAN that print on every invoice and quote, and the logo. Every box shows the
 // format it expects and checks what you type (the same rules as the server).
-// /organisation/details?org=<organization id>  (defaults to the open organisation)
+// /settings/organisation?org=<organization id>  (defaults to the open organisation)
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Alert, Box, Button, CircularProgress, Grid, Paper, Stack, TextField, Typography } from "@mui/material";
 import apiService from "../../../services/axiosService";
 import { useSnackbar } from "../../../components/SnackbarProvider";
+import { usePermissions } from "../../../services/PermissionProvider";
 import OrgLogoField from "../../common/OrgLogoField";
 import { validate, normalize } from "../../../utils/fieldRules";
 import { ORG_FIELD_GROUPS, ORG_FIELDS } from "../../common/orgFields";
@@ -20,6 +21,8 @@ export default function OrganisationDetailsPage(_props?: any) {
   const router = useRouter();
   const params = useSearchParams();
   const { showMessage } = useSnackbar() || ({} as any);
+  const perms = usePermissions();
+  const canEdit = Boolean(perms?.can("orgProfile", "edit"));
   const [orgId, setOrgId] = useState<string>("");
   const [original, setOriginal] = useState<any>(null);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -68,6 +71,7 @@ export default function OrganisationDetailsPage(_props?: any) {
 
   const save = async () => {
     setServerError(null);
+    if (!canEdit) return;
     setTouched(Object.fromEntries(ALL.map((f) => [f.key, true])));
     if (Object.keys(problems).length) return;
     setSaving(true);
@@ -94,13 +98,18 @@ export default function OrganisationDetailsPage(_props?: any) {
       <Box sx={{ maxWidth: 900, mx: "auto" }}>
         <Typography sx={{ fontSize: "12px", fontWeight: 500, color: "#4C526C" }}>Organisation</Typography>
         <Typography sx={{ fontSize: "20px", fontWeight: 600, mb: 2 }}>Organisation details</Typography>
+        {!canEdit && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            You can view these details but not change them. Ask your administrator to allow &quot;Organisation Details&quot; editing.
+          </Alert>
+        )}
         <Alert severity="info" sx={{ mb: 2 }}>
           These print at the top of every invoice, quote and order. To change them for just one document, use the ⋮ menu on that document&apos;s preview.
         </Alert>
 
         <Paper variant="outlined" sx={{ p: 2.5, mb: 2 }}>
           <Typography sx={{ fontWeight: 600, fontSize: "14px", mb: 1.5 }}>Logo</Typography>
-          <OrgLogoField organizationId={orgId} logo={logo} onChange={setLogo} />
+          <OrgLogoField organizationId={orgId} logo={logo} onChange={setLogo} disabled={!canEdit} />
         </Paper>
 
         {FIELDS.map((group) => (
@@ -114,6 +123,7 @@ export default function OrganisationDetailsPage(_props?: any) {
                     <TextField
                       fullWidth
                       size="small"
+                      disabled={!canEdit}
                       id={f.key}
                       name={f.key}
                       label={f.label + (f.required ? " *" : "")}
@@ -137,9 +147,9 @@ export default function OrganisationDetailsPage(_props?: any) {
 
         {serverError && !serverError.field && <Alert severity="error" sx={{ mb: 2 }}>{serverError.message}</Alert>}
         <Stack direction="row" spacing={1.5}>
-          <Button variant="contained" onClick={save} disabled={saving || changed.length === 0} sx={{ textTransform: "none", fontWeight: 600 }}>
+          {canEdit && <Button variant="contained" onClick={save} disabled={saving || changed.length === 0} sx={{ textTransform: "none", fontWeight: 600 }}>
             {saving ? "Saving…" : "Save details"}
-          </Button>
+          </Button>}
           <Button onClick={() => router.back()} sx={{ textTransform: "none" }}>Back</Button>
           {changed.length > 0 && <Typography sx={{ alignSelf: "center", fontSize: "12px", color: "#6c718a" }}>{changed.length} change{changed.length === 1 ? "" : "s"} not saved</Typography>}
         </Stack>

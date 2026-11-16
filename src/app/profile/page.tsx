@@ -72,6 +72,11 @@ export default function ProfilePage(_props?: any) {
   const [org, setOrg] = useState<any>(null);
   const perms = usePermissions();
   const me = perms?.me;
+  // The superadmin decides, field by field, what each user may change here.
+  const canField = (action) => Boolean(perms?.isSuperadmin || perms?.can("profile", action));
+  const FIELD_ACTION = { company_name: "edit_company_name", mobile: "edit_mobile", country: "edit_country", state: "edit_state", profile_image: "edit_photo" };
+  const canOrg = Boolean(perms?.can("orgProfile", "edit"));
+  const LOCK_NOTE = "Not allowed for your account. Ask your administrator.";
 
   const load = async () => {
     try {
@@ -130,18 +135,27 @@ export default function ProfilePage(_props?: any) {
   const saveProfile = async () => {
     setSaved("");
     setError("");
-    if (!String(form.company_name || "").trim()) {
+    // Only fields that changed and that this user may change are sent.
+    const data: any = {};
+    for (const [key, action] of Object.entries(FIELD_ACTION)) {
+      if (String(form[key] ?? "") !== String(profile?.[key] ?? "") && canField(action)) data[key] = form[key];
+    }
+    if (!Object.keys(data).length) {
+      setError("Nothing to save: change a field you are allowed to edit first.");
+      return;
+    }
+    if ("company_name" in data && !String(data.company_name || "").trim()) {
       setError("Company name is required.");
       return;
     }
-    if (!/^\d{10}$/.test(String(form.mobile || "").replace(/[\s-]/g, ""))) {
+    if ("mobile" in data && !/^\d{10}$/.test(String(data.mobile || "").replace(/[\s-]/g, ""))) {
       setError("Enter a valid mobile number (10 digits).");
       return;
     }
     setSaving(true);
     try {
-      await apiService({ method: "PATCH", url: "api/v1/user/profile", data: form });
-      window.dispatchEvent(new CustomEvent("profile-image-updated", { detail: form.profile_image }));
+      await apiService({ method: "PATCH", url: "api/v1/user/profile", data });
+      if ("profile_image" in data) window.dispatchEvent(new CustomEvent("profile-image-updated", { detail: form.profile_image }));
       setSaved("Profile saved.");
       await load();
     } catch (e) {
@@ -239,6 +253,8 @@ export default function ProfilePage(_props?: any) {
       size="small"
       fullWidth
       value={form[key] || ""}
+      disabled={!canField(FIELD_ACTION[key])}
+      helperText={canField(FIELD_ACTION[key]) ? undefined : LOCK_NOTE}
       onChange={(e) => setForm({ ...form, [key]: (e.target as any).value })}
     />
   );
@@ -297,7 +313,7 @@ export default function ProfilePage(_props?: any) {
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2} alignItems="center">
           <Avatar src={form.profile_image || undefined} alt="Profile photo" sx={{ width: 88, height: 88 }} />
           <Stack direction="row" spacing={1}>
-            <Button component="label" variant="outlined" startIcon={<PhotoCameraOutlinedIcon />} sx={{ textTransform: "none" }}>
+            <Button component="label" variant="outlined" disabled={!canField("edit_photo")} startIcon={<PhotoCameraOutlinedIcon />} sx={{ textTransform: "none" }}>
               Choose photo
               <input
                 hidden
@@ -307,12 +323,12 @@ export default function ProfilePage(_props?: any) {
               />
             </Button>
             {form.profile_image && (
-              <Button onClick={() => setForm((current) => ({ ...current, profile_image: "" }))} sx={{ textTransform: "none" }}>
+              <Button disabled={!canField("edit_photo")} onClick={() => setForm((current) => ({ ...current, profile_image: "" }))} sx={{ textTransform: "none" }}>
                 Remove
               </Button>
             )}
           </Stack>
-          <Typography fontSize={13} color="text.secondary">PNG, JPG or WebP, up to 1 MB.</Typography>
+          <Typography fontSize={13} color="text.secondary">{canField("edit_photo") ? "PNG, JPG or WebP, up to 1 MB." : LOCK_NOTE}</Typography>
         </Stack>
       </Section>
 
@@ -324,7 +340,7 @@ export default function ProfilePage(_props?: any) {
               variant="contained"
               size="small"
               onClick={saveOrganization}
-              disabled={organizationSaving}
+              disabled={organizationSaving || !canOrg}
               sx={{ textTransform: "none" }}
             >
               {organizationSaving ? "Saving..." : "Save"}
@@ -347,7 +363,7 @@ export default function ProfilePage(_props?: any) {
                 {(organizationForm.org_name || "O").slice(0, 1)}
               </Avatar>
               <Stack direction="row" spacing={1}>
-                <Button component="label" variant="outlined" startIcon={<PhotoCameraOutlinedIcon />} sx={{ textTransform: "none" }}>
+                <Button component="label" variant="outlined" disabled={!canOrg} startIcon={<PhotoCameraOutlinedIcon />} sx={{ textTransform: "none" }}>
                   Choose logo
                   <input
                     hidden
@@ -386,6 +402,7 @@ export default function ProfilePage(_props?: any) {
                   label={label}
                   size="small"
                   fullWidth
+                  disabled={!canOrg}
                   value={organizationForm[key] || ""}
                   onChange={(event) =>
                     setOrganizationForm((current) => ({ ...current, [key]: event.target.value }))
@@ -461,7 +478,8 @@ export default function ProfilePage(_props?: any) {
 
       <Section title="Change password">
         {pwMsg && <Alert severity={pwMsg.type} sx={{ mb: 2 }}>{pwMsg.text}</Alert>}
-        <Stack spacing={2} sx={{ maxWidth: 380 }}>
+        {!canField("change_password") && <Alert severity="info" sx={{ mb: 2 }}>{LOCK_NOTE}</Alert>}
+        <Stack spacing={2} sx={{ maxWidth: 380, opacity: canField("change_password") ? 1 : 0.5, pointerEvents: canField("change_password") ? "auto" : "none" }}>
           <TextField
             type="password"
             size="small"
@@ -491,7 +509,7 @@ export default function ProfilePage(_props?: any) {
             <Button
               variant="contained"
               onClick={changePassword}
-              disabled={pwBusy || !pw.current_password || !pw.new_password}
+              disabled={pwBusy || !pw.current_password || !pw.new_password || !canField("change_password")}
               sx={{ textTransform: "none" as const }}
             >
               {pwBusy ? "Changing..." : "Change password"}
