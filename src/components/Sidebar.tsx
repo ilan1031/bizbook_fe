@@ -976,6 +976,8 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
             PersonOutlineOutlinedIcon
           )}
           {renderMenuItem("/wealth", "Wealth", SavingsOutlinedIcon)}
+          {perms?.canAccessPath("/payroll") &&
+            renderMenuItem("/payroll", "Payroll", GroupAddOutlinedIcon)}
           {perms?.canAccessPath("/banking") &&
             renderMenuItem("/banking", "Banking", AccountBalanceOutlinedIcon)}
           {renderMenuItem("/reports", "Reports", AssessmentOutlinedIcon)}
