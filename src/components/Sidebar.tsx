@@ -65,6 +65,7 @@ const SUBMENU_ITEMS = {
     { path: "/sales/retainers", label: "Retainer Invoices" },
     { path: "/sales/statements", label: "Customer Statements" },
     { path: "/sales/creditlimits", label: "Credit Limits" },
+    { path: "/sales/pricelists", label: "Price Lists" },
   ],
   purchase: [
     { path: "/purchase/vendor", label: "Vendors" },
@@ -390,6 +391,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
       "/sales/retainers",
       "/sales/statements",
       "/sales/creditlimits",
+      "/sales/pricelists",
     ],
     "/purchase": [
       "/purchase/vendor",

@@ -1767,6 +1767,24 @@ export default function InvoiceItemTable({formik}: any) {
 
       formik.setFieldValue('line_items', currentItems);
       calculateTotals();
+
+      // A customer on a price list gets that list's rate for the item. Anyone can still
+      // change it by hand, and a failed lookup simply leaves the item's own rate.
+      const customerId = formik.values.customer_id;
+      const orgForRate = typeof window !== "undefined" ? localStorage.getItem("organization_id") : null;
+      const itemKey = newValue.item_id || newValue.id;
+      if (customerId && orgForRate && itemKey) {
+        apiService({ method: "GET", url: "/api/v1/price-lists/rate", params: { org_id: orgForRate, customer_id: customerId, item_id: itemKey } })
+          .then((res) => {
+            const found = res.data?.data;
+            if (found && found.source === "price_list" && Number.isFinite(found.rate)) {
+              formik.setFieldValue(`line_items[${index}].rate`, found.rate);
+              formik.setFieldValue(`line_items[${index}].amount`, quantity * found.rate);
+              calculateTotals();
+            }
+          })
+          .catch(() => {});
+      }
     }
   };
 
