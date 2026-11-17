@@ -95,6 +95,7 @@ const SUBMENU_ITEMS = {
   accountant: [
     { path: "/accountant/chartOfAccounts", label: "Chart of Accounts" },
     { path: "/accountant/journals", label: "Journal Entries" },
+    { path: "/accountant/recurringjournals", label: "Recurring Journals" },
     { path: "/accountant/fixedassets", label: "Fixed Assets" },
     { path: "/accountant/budgets", label: "Budgets" },
     { path: "/accountant/periodlock", label: "Period Locking" },
