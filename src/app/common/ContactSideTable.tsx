@@ -23,6 +23,7 @@ import config from "../../services/config";
 import DotLoader from "../../components/DotLoader";
 import { ChevronLeftIcon, ChevronRightIcon, Settings } from "lucide-react";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
+import { openFile } from "../../services/fileLink";
 
 export default function userManagementInterface({
   selected,
@@ -149,13 +150,11 @@ export default function userManagementInterface({
                                 <IconButton sx={{ ml: 1 }} size="small">
                                   <a
                                     style={{ color: "#408dfb" }}
-                                    href={
-                                      config.SO_Base_url +
-                                      fileStorage +
-                                      user.documents
-                                    }
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                    href="#"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      openFile(fileStorage + user.documents).catch(() => {});
+                                    }}
                                   >
                                     <CloudDownloadIcon
                                       style={{ fontSize: "20px" }}

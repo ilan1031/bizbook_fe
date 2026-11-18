@@ -44,6 +44,7 @@ import dayjs from "dayjs";
 import { useSnackbar } from "../../../../../components/SnackbarProvider";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import config from "../../../../../services/config";
+import { SignedImg } from "../../../../../services/fileLink";
 
 const SalesOrderCreation = (_props?: any) => {
   const [selectedCustomer, setSelectedCustomer] = useState<any>("");
@@ -2212,8 +2213,7 @@ const SalesOrderCreation = (_props?: any) => {
             )}
             {typeof formik.values.documents === "string" && /\.(png|jpe?g|gif|webp)$/i.test(formik.values.documents) &&
             <Box sx={{ mb: 1 }}>
-                    <img
-                      src={`${config.SO_Base_url}uploads/salesOrder/${formik.values.documents}`}
+                    <SignedImg path={`salesOrder/${formik.values.documents}`}
                       alt="Preview"
                       style={{
                         width: "150px",

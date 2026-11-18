@@ -48,6 +48,7 @@ import { useParams } from "next/navigation";
 import { useSnackbar } from "../../../../../../src/components/SnackbarProvider";
 import { useRouter } from "next/navigation";
 import { quoteStatusBlock } from "../../../../common/docLock";
+import { SignedImg } from "../../../../../services/fileLink";
 
 const QuoteEditPage = (_props?: any) => {
   const [quoteItems, setQuoteItems] = useState<any[]>([
@@ -2313,8 +2314,7 @@ const QuoteEditPage = (_props?: any) => {
                   )}
                   {typeof formik.values.documents === "string" && /\.(png|jpe?g|gif|webp)$/i.test(formik.values.documents) &&
                               <Box sx={{ mb: 1 }}>
-                                      <img
-                                        src={`${config.SO_Base_url}uploads/quotation/${formik.values.documents}`}
+                                      <SignedImg path={`quotation/${formik.values.documents}`}
                                         alt="Preview"
                                         style={{
                                           width: "150px",

@@ -21,6 +21,7 @@ import config from "../../services/config";
 import { usePathname } from "next/navigation";
 import formatCurrency from "../common/FormatCurrency";
 import SpeedIcon from "@mui/icons-material/Speed";
+import { openFile } from "../../services/fileLink";
 
 export default function UserManagementInterface({
   handleSelectRow,
@@ -328,13 +329,11 @@ export default function UserManagementInterface({
                                         <IconButton sx={{ ml: 1 }} size="small">
                                           <a
                                             style={{ color: "#408dfb" }}
-                                            href={
-                                              config.PO_Base_url +
-                                              "uploads/" +
-                                              user.documents
-                                            }
-                                            target="_blank"
-                                            rel="noopener noreferrer"
+                                            href="#"
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              openFile(String(user.documents)).catch(() => {});
+                                            }}
                                           >
                                             <CloudDownloadIcon
                                               style={{ fontSize: "20px" }}

@@ -45,6 +45,7 @@ import { useSnackbar } from "../../../../components/SnackbarProvider";
 import formatCurrency from "../../../common/FormatCurrency";
 import { DeleteOutline } from "@mui/icons-material";
 import { FileText } from "lucide-react";
+import { openFile } from "../../../../services/fileLink";
 
 const PaymentViewComponent = (data) => {
   const [isAttachFiles, setIsAttachFiles] = useState<boolean>(false);
@@ -618,13 +619,11 @@ const PaymentViewComponent = (data) => {
                         <IconButton
                           size="small"
                           component="a"
-                          href={
-                            config.PO_Base_url +
-                            "uploads/" +
-                            thePayment.payment.documents
-                          }
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          href="#"
+                          onClick={(e: any) => {
+                            e.preventDefault();
+                            openFile(String(thePayment.payment.documents)).catch(() => {});
+                          }}
                         >
                           <FileText fontSize="small" />
                         </IconButton>
@@ -667,11 +666,11 @@ const PaymentViewComponent = (data) => {
                           <IconButton
                             size="small"
                             component="a"
-                            href={`${config.FILE_BASE_URL}/${
-                              file.filepath || file.path
-                            }`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href="#"
+ onClick={(e: any) => {
+ e.preventDefault();
+ openFile(String(file.filepath || file.path)).catch(() => {});
+ }}
                           >
                             <FileText fontSize="small" />
                           </IconButton>

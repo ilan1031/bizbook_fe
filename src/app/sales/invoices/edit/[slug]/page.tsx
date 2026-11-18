@@ -49,6 +49,7 @@ import { useSnackbar } from "../../../../../components/SnackbarProvider";
 import apiService from "../../../../../services/axiosService";
 import ProjectSelector from "../../../../common/salespersondropdown/ProjectSelector";
 import { invoiceStatusBlock } from "../../../../common/docLock";
+import { SignedImg } from "../../../../../services/fileLink";
 
 // Payment terms the form offers. A document keeps its own terms; a customer's
 // default is used only when it is one of these, else "Due On Receipt".
@@ -2238,8 +2239,7 @@ const InvoiceEditPage = (_props?: any) => {
             )}
             {typeof formik.values.documents === "string" && /\.(png|jpe?g|gif|webp)$/i.test(formik.values.documents) && (
               <Box sx={{ mb: 1 }}>
-                <img
-                  src={`${config.SO_Base_url}uploads/invoice/${formik.values.documents}`}
+                <SignedImg path={`invoice/${formik.values.documents}`}
                   alt="Preview"
                   style={{
                     width: "150px",

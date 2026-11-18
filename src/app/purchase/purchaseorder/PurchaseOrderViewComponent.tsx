@@ -67,6 +67,7 @@ import {
 } from "lucide-react";
 import CommentsDrawer from "../../common/commentAndHistory/CommentsDrawer";
 import { poStatusBlock, poDeleteBlock } from "../../common/docLock";
+import { openFile } from "../../../services/fileLink";
 
 const buttonStyle = {
   display: "flex" as const,
@@ -2430,11 +2431,11 @@ const BillManagementApp = (_props?: any) => {
                           <IconButton
                             size="small"
                             component="a"
-                            href={`${config.FILE_BASE_URL}/${
-                              file.filepath || file.path
-                            }`}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            href="#"
+ onClick={(e: any) => {
+ e.preventDefault();
+ openFile(String(file.filepath || file.path)).catch(() => {});
+ }}
                           >
                             <FileText fontSize="small" />
                           </IconButton>
@@ -2468,12 +2469,11 @@ const BillManagementApp = (_props?: any) => {
                         <IconButton
                           size="small"
                           component="a"
-                          href={`${config.FILE_BASE_URL}/${
-                            purchaseOrder.documents.filepath ||
-                            purchaseOrder.documents.path
-                          }`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          href="#"
+ onClick={(e: any) => {
+ e.preventDefault();
+ openFile(String(purchaseOrder.documents.filepath || purchaseOrder.documents.path)).catch(() => {});
+ }}
                         >
                           <FileText fontSize="small" />
                         </IconButton>

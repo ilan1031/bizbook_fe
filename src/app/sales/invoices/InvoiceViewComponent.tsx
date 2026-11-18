@@ -78,6 +78,7 @@ import { el } from "date-fns/locale";
 import LoopIcon from "@mui/icons-material/Loop";
 import { invoiceStatusBlock } from "../../common/docLock";
 import { useParams } from "react-router-dom";
+import { openFile } from "../../../services/fileLink";
 import DocExtras from "../../../components/DocExtras";
 
 const AddButton = styled(Button)(({ theme }) => ({
@@ -1682,9 +1683,11 @@ const InvoiceView = ({
                     <Typography
                       variant="body2"
                       component="a"
-                      href={`${config.SO_Base_url}uploads/invoice/${encodeURIComponent(attachment)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href="#"
+                      onClick={(e: any) => {
+                        e.preventDefault();
+                        openFile(`invoice/${attachment}`).catch(() => {});
+                      }}
                       sx={{ color: "#408dfb", wordBreak: "break-all" as const }}
                     >
                       {data?.document_name || files[0]?.name || attachment}

@@ -31,6 +31,7 @@ import {
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
 import config from "../../../src/services/config";
+import { openFile } from "../../services/fileLink";
 
 export default function SalesSideTable({
   selected,
@@ -308,9 +309,11 @@ export default function SalesSideTable({
                                   <IconButton sx={{ ml: 1 }} size="small">
                                     <a
                                       style={{ color: "#408dfb" }}
-                                      href={config.SO_Base_url + fileStorage + user.documents}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
+                                      href="#"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        openFile(fileStorage + user.documents).catch(() => {});
+                                      }}
                                     >
                                       <CloudDownloadIcon style={{ fontSize: "20px" }} fontSize="small" />
                                     </a>
