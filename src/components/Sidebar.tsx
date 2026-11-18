@@ -71,6 +71,7 @@ const SUBMENU_ITEMS = {
     { path: "/purchase/vendor", label: "Vendors" },
     { path: "/purchase/expense", label: "Expenses" },
     { path: "/purchase/receipts", label: "Receipt Capture" },
+    { path: "/purchase/expenseclaims", label: "Expense Claims" },
     { path: "/purchase/recurringexpenses", label: "Recurring Expenses" },
     { path: "/purchase/purchaseorder", label: "Purchase Orders" },
     { path: "/purchase/bills", label: "Bills" },
