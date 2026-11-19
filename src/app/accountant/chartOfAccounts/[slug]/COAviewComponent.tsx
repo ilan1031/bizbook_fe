@@ -497,7 +497,7 @@ const COAviewComponent = (_props?: any) => {
           },
         };
 
-        html2pdf()
+        (html2pdf as any)()
           .from(element)
           .set(options)
           .save()

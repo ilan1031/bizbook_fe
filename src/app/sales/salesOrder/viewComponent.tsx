@@ -163,7 +163,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
         };
 
         // Generate and download the PDF
-        html2pdf()
+        (html2pdf as any)()
           .from(element)
           .set(options)
           .save()
@@ -553,7 +553,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
       };
 
       // Generate and download the PDF
-      await html2pdf().from(tempContainer).set(options).save();
+      await (html2pdf as any)().from(tempContainer).set(options).save();
 
       showMessage("PDF generated and downloaded!", "success");
     } catch (error) {
@@ -639,7 +639,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
       };
 
-      const pdfBlob = await html2pdf()
+      const pdfBlob = await (html2pdf as any)()
         .from(tempContainer)
         .set(options)
         .output("blob");

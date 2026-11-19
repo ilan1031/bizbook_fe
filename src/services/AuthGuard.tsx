@@ -14,9 +14,9 @@ import { endSession, isSessionEndingResponse, SIGN_OUT_REASONS, signOutReason } 
 const sessionRejected = (error) =>
   Boolean(error) && isSessionEndingResponse(error.httpStatus, error);
 
-const PUBLIC_ROUTES = ["/organisation", "/organisation/login", "/team/accept-invite"];
+const PUBLIC_ROUTES = ["/organisation", "/organisation/login", "/team/accept-invite", "/legal/terms", "/legal/privacy"];
 // Pages anyone may open, signed in or not (a signed-in person can still follow an invite link).
-const OPEN_TO_ANYONE = ["/team/accept-invite"];
+const OPEN_TO_ANYONE = ["/team/accept-invite", "/legal/terms", "/legal/privacy"];
 
 function Notice({ icon: Icon, title, text, action }: any) {
   return (

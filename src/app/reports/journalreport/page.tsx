@@ -193,7 +193,7 @@
 //           margin: [10, 10, 10, 10],
 //         };
 
-//         html2pdf()
+//         (html2pdf as any)()
 //           .from(element)
 //           .set(options)
 //           .save()
@@ -1048,7 +1048,7 @@ const JournalReport = (_props?: any) => {
           margin: [10, 10, 10, 10],
         };
 
-        html2pdf()
+        (html2pdf as any)()
           .from(element)
           .set(options)
           .save()

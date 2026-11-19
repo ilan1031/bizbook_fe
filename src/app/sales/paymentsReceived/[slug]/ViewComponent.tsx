@@ -272,7 +272,7 @@ const ViewComponent = (payData, journalId) => {
       };
 
       // Generate and download PDF using the clone
-      html2pdf()
+      (html2pdf as any)()
         .from(elementClone)
         .set(options)
         .save()

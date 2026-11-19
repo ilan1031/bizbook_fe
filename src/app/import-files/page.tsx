@@ -1,6 +1,5 @@
 "use client";
 import React, { useState } from "react";
-import * as XLSX from "xlsx";
 import {
   Box,
   Button,
@@ -102,6 +101,29 @@ const UploadPreview = (_props?: any) => {
     if (!file) return;
 
     const fileExt = file.name.split(".").pop().toLowerCase();
+    if (fileExt === "xls") {
+      showMessage("Old .xls files aren't supported. Save the sheet as .xlsx or CSV and upload that.", "error");
+      return;
+    }
+    if (fileExt === "xlsx") {
+      import("read-excel-file/browser")
+        .then(({ readSheet }) => readSheet(file))
+        .then((json: any[][]) => {
+          if (!json.length || !(json[0] || []).some((h: any) => String(h ?? "").trim())) {
+            setHeaders([]);
+            setTableData([]);
+            showMessage("The file is empty. Add a header row and at least one row of data.", "error");
+            return;
+          }
+          setHeaders(json[0] as any);
+          setTableData(json.slice(1).filter((row) => !isRowEmpty(row)) as any);
+        })
+        .catch((error) => {
+          console.error("Error processing file:", error);
+          showMessage("Error processing file. Please check the format and try again.", "error");
+        });
+      return;
+    }
     const reader = new FileReader();
 
     reader.onload = (evt) => {
@@ -120,24 +142,6 @@ const UploadPreview = (_props?: any) => {
           const fileHeaders = rows[0].map((header) => header.trim());
           const fileData = rows.slice(1);
           if (!fileData.length) showMessage("The file has a header row but no data rows.", "warning");
-
-          setHeaders(fileHeaders);
-          setTableData(fileData);
-        } else if (fileExt === "xls" || fileExt === "xlsx") {
-          const workbook = XLSX.read(data, { type: "binary" });
-          const sheetName = workbook.SheetNames[0];
-          const sheet = workbook.Sheets[sheetName];
-          const json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-
-          if (!json.length || !((json[0] || []) as any[]).some((h: any) => String(h ?? "").trim())) {
-            setHeaders([]);
-            setTableData([]);
-            showMessage("The file is empty. Add a header row and at least one row of data.", "error");
-            return;
-          }
-          const fileHeaders = json[0];
-          // Filter out empty rows
-          const fileData = json.slice(1).filter((row) => !isRowEmpty(row));
 
           setHeaders(fileHeaders);
           setTableData(fileData);

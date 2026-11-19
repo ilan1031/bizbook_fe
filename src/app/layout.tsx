@@ -5,6 +5,7 @@ import { Box, CssBaseline, CircularProgress, Drawer } from "@mui/material";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import PoweredBy from "../components/PoweredBy";
 import { usePathname } from "next/navigation";
 import "../styles/globals.css";
 import { SnackbarProvider } from "../components/SnackbarProvider";
@@ -49,7 +50,8 @@ export default function RootLayout({ children }: any) {
   const isPortal = pathname.startsWith("/portal");
   const hideLayout =
     isPortal ||
-    ["/organisation", "/organisation/organisationsetuppage", "/organisation/login", "/organization-list", "/team/accept-invite"].includes(pathname);
+    ["/organisation", "/organisation/organisationsetuppage", "/organisation/login", "/organization-list", "/team/accept-invite"].includes(pathname) ||
+    pathname.startsWith("/legal/");
   
   return (
     <html lang="en">
@@ -106,6 +108,7 @@ export default function RootLayout({ children }: any) {
               <FieldGuard />
               <ViewAsBanner />
               {isPortal ? children : <AuthGuard>{children}</AuthGuard>}
+              {!pathname.startsWith("/legal/") && <PoweredBy />}
             </SnackbarProvider>
           </Box>
         </Box>

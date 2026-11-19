@@ -75,8 +75,6 @@ export default function ZohoSignupPage(_props?: any) {
       email: "",
       phoneNumber: "",
       password: "",
-      state_code: "641035",
-      phone: "9875685495",
       country: "India",
       state: "Tamil Nadu",
       agreeToTerms: false,
@@ -583,11 +581,11 @@ export default function ZohoSignupPage(_props?: any) {
                   label={
                     <Typography variant="body2">
                       I agree to the{" "}
-                      <Link href="#" underline="none">
+                      <Link href="/legal/terms" target="_blank" rel="noopener noreferrer" underline="hover">
                         Terms of Service
                       </Link>{" "}
                       and{" "}
-                      <Link href="#" underline="none">
+                      <Link href="/legal/privacy" target="_blank" rel="noopener noreferrer" underline="hover">
                         Privacy Policy
                       </Link>
                       .

@@ -517,7 +517,7 @@ const BillManagementApp = ({ journalId }: any) => {
         };
 
         // Generate and download the PDF
-        html2pdf()
+        (html2pdf as any)()
           .from(element)
           .set(options)
           .save()
