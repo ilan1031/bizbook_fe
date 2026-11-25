@@ -51,6 +51,23 @@ import {
   RefreshButton,
   SettingsMenu,
 } from "./navbar/TopBarMenus";
+import { useAppTour } from "../services/AppTour";
+
+const AppTourButton = () => {
+  const tour = useAppTour();
+  if (!tour?.enabled) return null;
+  return (
+    <IconButton
+      aria-label="Open app tour"
+      onClick={tour.openTour}
+      size="small"
+      sx={{ color: "menu.text.normal", mr: 0.5 }}
+      title="App tour"
+    >
+      <MenuBookIcon fontSize="small" />
+    </IconButton>
+  );
+};
 const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
   const [orgDropdownOpen, setOrgDropdownOpen] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false); // This is for the organization drawer
@@ -360,6 +377,7 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
             </Button>
           )}
           {/* Icons */}
+          {perms?.can("appTour") && <AppTourButton />}
           {perms?.can("notifications") && <NotificationsMenu />}
           <SettingsMenu />
           {/* Avatar */}

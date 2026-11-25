@@ -75,7 +75,8 @@ export default function ProfilePage(_props?: any) {
   // The superadmin decides, field by field, what each user may change here.
   const canField = (action) => Boolean(perms?.isSuperadmin || perms?.can("profile", action));
   const FIELD_ACTION = { company_name: "edit_company_name", mobile: "edit_mobile", country: "edit_country", state: "edit_state", profile_image: "edit_photo" };
-  const canOrg = Boolean(perms?.can("orgProfile", "edit"));
+  // The page lets the user change the business logo and name only, so one switch is enough here.
+  const canOrg = Boolean(perms?.isSuperadmin || perms?.can("orgProfile", "edit_org_name") || perms?.can("orgProfile", "edit_org_logo"));
   const LOCK_NOTE = "Not allowed for your account. Ask your administrator.";
 
   const load = async () => {

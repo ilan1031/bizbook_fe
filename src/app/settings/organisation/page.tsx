@@ -22,7 +22,33 @@ export default function OrganisationDetailsPage(_props?: any) {
   const params = useSearchParams();
   const { showMessage } = useSnackbar() || ({} as any);
   const perms = usePermissions();
-  const canEdit = Boolean(perms?.can("orgProfile", "edit"));
+  // Each field has its own permission. The superadmin picks which fields a user may
+  // change (Users & Access > Organisation Details), so a role can be allowed only to
+  // change the website and the logo, for example, while the rest stays read-only.
+  // Keys the catalog exports are grouped (e.g. "address") -> the schema fields they cover.
+  const FIELD_PERM: Record<string, string> = {
+    org_name: "edit_org_name", trade_name: "edit_trade_name", tagline: "edit_tagline",
+    contact_name: "edit_contact_name",
+    gst_in: "edit_gstin", pan_no: "edit_pan",
+    industry_type: "edit_industry", industry_name: "edit_industry",
+    phone: "edit_phone", email: "edit_email", website: "edit_website",
+    first_street: "edit_address", second_street: "edit_address", city: "edit_address", zip: "edit_address",
+    country: "edit_country", country_code: "edit_country",
+    state: "edit_state", state_code: "edit_state",
+    org_type: "edit_org_type",
+    fiscal_year_start_month: "edit_fiscal_year",
+    language_code: "edit_language",
+    time_zone: "edit_timezone", time_zone_formatted: "edit_timezone",
+    date_format: "edit_date_format",
+    currency_code: "edit_currency", currency_symbol: "edit_currency",
+    tax_basis: "edit_tax_basis",
+    theme: "edit_theme",
+    portal_name: "edit_portal_name",
+    logo: "edit_org_logo",
+  };
+  const canField = (key: string) => Boolean(perms?.isSuperadmin || perms?.can("orgProfile", FIELD_PERM[key] || "edit_org_name"));
+  // Save is offered when at least one editable field has been changed.
+  const canSaveAny = Boolean(perms?.isSuperadmin) || Object.keys(FIELD_PERM).some((k) => perms?.can("orgProfile", FIELD_PERM[k]));
   const [orgId, setOrgId] = useState<string>("");
   const [original, setOriginal] = useState<any>(null);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -71,7 +97,7 @@ export default function OrganisationDetailsPage(_props?: any) {
 
   const save = async () => {
     setServerError(null);
-    if (!canEdit) return;
+    if (!canSaveAny) return;
     setTouched(Object.fromEntries(ALL.map((f) => [f.key, true])));
     if (Object.keys(problems).length) return;
     setSaving(true);
@@ -98,7 +124,7 @@ export default function OrganisationDetailsPage(_props?: any) {
       <Box sx={{ maxWidth: 900, mx: "auto" }}>
         <Typography sx={{ fontSize: "12px", fontWeight: 500, color: "#4C526C" }}>Organisation</Typography>
         <Typography sx={{ fontSize: "20px", fontWeight: 600, mb: 2 }}>Organisation details</Typography>
-        {!canEdit && (
+        {!canSaveAny && (
           <Alert severity="warning" sx={{ mb: 2 }}>
             You can view these details but not change them. Ask your administrator to allow &quot;Organisation Details&quot; editing.
           </Alert>
@@ -109,7 +135,7 @@ export default function OrganisationDetailsPage(_props?: any) {
 
         <Paper variant="outlined" sx={{ p: 2.5, mb: 2 }}>
           <Typography sx={{ fontWeight: 600, fontSize: "14px", mb: 1.5 }}>Logo</Typography>
-          <OrgLogoField organizationId={orgId} logo={logo} onChange={setLogo} disabled={!canEdit} />
+          <OrgLogoField organizationId={orgId} logo={logo} onChange={setLogo} disabled={!canField("logo")} />
         </Paper>
 
         {FIELDS.map((group) => (
@@ -123,7 +149,7 @@ export default function OrganisationDetailsPage(_props?: any) {
                     <TextField
                       fullWidth
                       size="small"
-                      disabled={!canEdit}
+                      disabled={!canField(f.key)}
                       id={f.key}
                       name={f.key}
                       label={f.label + (f.required ? " *" : "")}
@@ -147,7 +173,7 @@ export default function OrganisationDetailsPage(_props?: any) {
 
         {serverError && !serverError.field && <Alert severity="error" sx={{ mb: 2 }}>{serverError.message}</Alert>}
         <Stack direction="row" spacing={1.5}>
-          {canEdit && <Button variant="contained" onClick={save} disabled={saving || changed.length === 0} sx={{ textTransform: "none", fontWeight: 600 }}>
+          {canSaveAny && <Button variant="contained" onClick={save} disabled={saving || changed.length === 0} sx={{ textTransform: "none", fontWeight: 600 }}>
             {saving ? "Saving…" : "Save details"}
           </Button>}
           <Button onClick={() => router.back()} sx={{ textTransform: "none" }}>Back</Button>

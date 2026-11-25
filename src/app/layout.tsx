@@ -14,6 +14,7 @@ import ViewAsBanner from "../components/ViewAsBanner";
 import { styled } from "@mui/material/styles";
 import AuthGuard from "../services/AuthGuard";
 import { PermissionProvider } from "../services/PermissionProvider";
+import { AppTourProvider } from "../services/AppTour";
 import RbacButtonGuard from "../services/RbacButtonGuard";
 import { HelpHost } from "./common/helpAndSupport/HelpAndSupport";
 import { ThemeProvider } from "@mui/material/styles";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: any) {
     <AppRouterCacheProvider>
     <ThemeProvider theme={theme}>
     <PermissionProvider>
+      <AppTourProvider>
       <RbacButtonGuard />
       {!hideLayout && <HelpHost />}
       <CssBaseline />
@@ -113,6 +115,7 @@ export default function RootLayout({ children }: any) {
           </Box>
         </Box>
       </Box>
+      </AppTourProvider>
     </PermissionProvider>
     </ThemeProvider>
     </AppRouterCacheProvider>
