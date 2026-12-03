@@ -1288,7 +1288,7 @@ const Items = ({ formik }: any) => {
                 justifyContent: "space-between" as const,
               }}
             >
-              <Box sx={{ display: "flex" as const, alignItems: "center" as const }}>
+              <Box sx={{ display: "flex" as const, alignItems: "center" as const, flexWrap: "wrap" as const }}>
                 <RadioGroup
                   row
                   value={formik.values.tdsOrTcs}
@@ -1517,12 +1517,12 @@ const Items = ({ formik }: any) => {
         </Box> */}
         <Box sx={{ display: "flex" as const, flexDirection: "column" as const, gap: 3 }}>
           {/* Main content with top row and split layout */}
-          <Box sx={{ display: "flex" as const, gap: 3 }}>
+          <Box sx={{ display: "flex" as const, flexDirection: { xs: "column", md: "row" }, gap: 3 }}>
             {/* Left side with buttons and customer notes */}
             <Box
               sx={{
                 flex: "0 0 auto",
-                width: "50%",
+                width: { xs: "100%", md: "50%" },
                 display: "flex" as const,
                 flexDirection: "column" as const,
                 gap: 3,
@@ -1615,7 +1615,7 @@ const Items = ({ formik }: any) => {
             </Box>
             {/* Calculation section - Right side, starting parallel to buttons */}
             <Box
-              sx={{ width: "55%", bgcolor: "#f1f5f9", p: 3, borderRadius: 1 }}
+              sx={{ width: { xs: "100%", md: "55%" }, bgcolor: "#f1f5f9", p: 3, borderRadius: 1 }}
             >
               {/* Sub Total */}
               <Box
@@ -1725,7 +1725,7 @@ const Items = ({ formik }: any) => {
                         mb: 2,
                       }}
                     >
-                      <Box sx={{ display: "flex" as const, alignItems: "center" as const }}>
+                      <Box sx={{ display: "flex" as const, alignItems: "center" as const, flexWrap: "wrap" as const }}>
                         <RadioGroup
                           row
                           name="tax_type"
@@ -1939,7 +1939,7 @@ const Items = ({ formik }: any) => {
                           mb: 2,
                         }}
                       >
-                        <Box sx={{ display: "flex" as const, alignItems: "center" as const }}>
+                        <Box sx={{ display: "flex" as const, alignItems: "center" as const, flexWrap: "wrap" as const }}>
                           <RadioGroup
                             row
                             name="tax_type"

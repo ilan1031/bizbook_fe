@@ -639,7 +639,7 @@ export default function InvoiceItemTable({ formik }: any) {
       sx={{
         fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif' as const,
         p: 2,
-        mr: 17,
+        mr: { xs: 0, lg: 17 },
         ml: 1,
       }}
     >
@@ -759,10 +759,10 @@ export default function InvoiceItemTable({ formik }: any) {
         ))}
       </Box>
 
-      <Box sx={{ display: "flex" as const, gap: 4, mb: 3 }}>
+      <Box sx={{ display: "flex" as const, flexDirection: { xs: "column", md: "row" }, gap: 4, mb: 3 }}>
         {/* Left Column - Buttons and Notes */}
         <Box
-          sx={{ flex: 1, display: "flex" as const, flexDirection: "column" as const, gap: 14 }}
+          sx={{ flex: 1, display: "flex" as const, flexDirection: "column" as const, gap: { xs: 3, md: 14 } }}
         >
           {/* Buttons Row */}
           <Box sx={{ display: "flex" as const }}>
@@ -793,7 +793,7 @@ export default function InvoiceItemTable({ formik }: any) {
         </Box>
         {/* Right Column - Summary Section */}
         {/* Right Column - Summary Section */}
-        <Box sx={{ width: "55%", bgcolor: "#f1f5f9", p: 3, borderRadius: 1 }}>
+        <Box sx={{ width: { xs: "100%", md: "55%" }, bgcolor: "#f1f5f9", p: 3, borderRadius: 1 }}>
           {/* Sub Total */}
           <Box
             sx={{
@@ -888,7 +888,7 @@ export default function InvoiceItemTable({ formik }: any) {
                     mb: 2,
                   }}
                 >
-                  <Box sx={{ display: "flex" as const, alignItems: "center" as const }}>
+                  <Box sx={{ display: "flex" as const, alignItems: "center" as const, flexWrap: "wrap" as const }}>
                     <RadioGroup
                       row
                       name="tax_type"
@@ -925,7 +925,7 @@ export default function InvoiceItemTable({ formik }: any) {
                         label={<Typography variant="body2">TCS</Typography>}
                       />
                     </RadioGroup>
-                    <Box sx={{ display: "flex" as const, alignItems: "center" as const, ml: 8 }}>
+                    <Box sx={{ display: "flex" as const, alignItems: "center" as const, ml: { xs: 1, lg: 8 } }}>
                       <Select
                         value={formik.values.tds_option || ""}
                         onChange={handleTdsOptionChange}
@@ -1096,7 +1096,7 @@ export default function InvoiceItemTable({ formik }: any) {
                     mb: 2,
                   }}
                 >
-                  <Box sx={{ display: "flex" as const, alignItems: "center" as const }}>
+                  <Box sx={{ display: "flex" as const, alignItems: "center" as const, flexWrap: "wrap" as const }}>
                     <RadioGroup
                       row
                       name="tax_type"
@@ -1133,7 +1133,7 @@ export default function InvoiceItemTable({ formik }: any) {
                         label={<Typography variant="body2">TCS</Typography>}
                       />
                     </RadioGroup>
-                    <Box sx={{ display: "flex" as const, alignItems: "center" as const, ml: 8 }}>
+                    <Box sx={{ display: "flex" as const, alignItems: "center" as const, ml: { xs: 1, lg: 8 } }}>
                       <Select
                         value={formik.values.tds_option || ""}
                         onChange={handleTdsOptionChange}

@@ -1985,7 +1985,7 @@ const QuoteCreationPage = (_props?: any) => {
 
           <Box
             sx={{
-              pr: 22,
+              pr: { xs: 0, lg: 22 },
               width: "100%",
               backgroundColor: "white",
               borderBottom: "1px solid #ddd",
