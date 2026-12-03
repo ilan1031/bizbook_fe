@@ -423,7 +423,7 @@ const VendorAdvance = (_props?: any) => {
         });
       }
     } catch (error) {
-      showMessage("Something went wrong", "error");
+      showMessage((error as any)?.message || "Something went wrong", "error");
     }
   };
 
@@ -499,7 +499,7 @@ const VendorAdvance = (_props?: any) => {
           showMessage(`Failed to submit: ${error.message}`, "error");
         } else {
           showMessage(
-            "Failed to submit the payment. Please try again.",
+            (error as any)?.message || "Failed to submit the payment. Please try again.",
             "error"
           );
         }

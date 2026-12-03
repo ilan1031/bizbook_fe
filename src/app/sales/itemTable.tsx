@@ -1505,6 +1505,7 @@
 
 //first used table
 "use client";
+import UnitSelect from "../../components/units/UnitSelect";
 import React, { useEffect, useState, useRef } from "react";
 import {
   Box,
@@ -2086,6 +2087,11 @@ export default function InvoiceItemTable({formik}: any) {
           InputProps={{
             inputProps: { style: { textAlign: "right" as const } },
           }}
+        />
+        <UnitSelect
+          value={item.unit}
+          onChange={(v) => formik.setFieldValue(`line_items[${index}].unit`, v)}
+          sx={{ mt: 0.5, fontSize: "12px", backgroundColor: "white" }}
         />
       </Box>
       <Box sx={{ flex: 1, p: 2, textAlign: "center" as const }}>

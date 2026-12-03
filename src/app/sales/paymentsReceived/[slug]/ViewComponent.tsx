@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../../components/permissions/CanSendEmail";
 import React, { useState, useEffect, cache } from "react";
 import {
   Box,
@@ -697,7 +698,7 @@ const ViewComponent = (payData, journalId) => {
             Edit
           </Box>
           {/* Send Email */}
-          <Box
+          <CanSendEmail><Box
             sx={{
               display: "flex" as const,
               alignItems: "center" as const,
@@ -722,7 +723,7 @@ const ViewComponent = (payData, journalId) => {
               <MailOutlineOutlinedIcon fontSize="small" />
             </IconButton>
             <Box>Email</Box>
-          </Box>
+          </Box></CanSendEmail>
 
           {/* PDF/Print */}
           <Box

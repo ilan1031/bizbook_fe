@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../components/permissions/CanSendEmail";
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -441,7 +442,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
       }
     } catch (err) {
       console.error(`Failed to update ${id}:`, err);
-      showMessage(`Failed to update ${id}`, "error");
+      showMessage((err as any)?.message || `Failed to update ${id}`, "error");
     }
   };
 
@@ -822,7 +823,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
                   >
                     {inviteLoading ? "Sending invite..." : "Invite to Portal"}
                   </Link>
-                  <Link
+                  <CanSendEmail><Link
                     href={`/common/customerEmail?org_id=${
                       localStorage.getItem("organization_id") || ""
                     }&contact_id=${details?.contact_id || ""}&email_type=${
@@ -837,7 +838,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
                     }}
                   >
                     Send Email
-                  </Link>
+                  </Link></CanSendEmail>
                 </>
               ) : (
                 <>
@@ -862,7 +863,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
                   >
                     Re-invite
                   </Link>
-                  <Link
+                  <CanSendEmail><Link
                     href={`/common/customerEmail?org_id=${organizationId}&contact_id=${details?.contact_id || ""}&email_type=${
                       moduleKey || "Customer"
                     }`}
@@ -871,7 +872,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
                     sx={{ fontSize: "13px", fontWeight: 300, marginLeft: "10px" }}
                   >
                     Send Email
-                  </Link>
+                  </Link></CanSendEmail>
                 </>
               )}
             </Box>
@@ -882,11 +883,12 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
               <Settings color= "#6c718a" width="16px" />
             </IconButton>
           </Box> */}
-          {details?.contact_persons.length !== 0 ? (
+          {/* No primary person means no row: its Edit and Delete would have nothing to act on. */}
+          {details?.contact_persons?.some((contact) => contact.is_primary_contact !== false) ? (
             (() => {
-              const primaryContact = details.contact_persons.find(
-                (contact) => contact.is_primary_contact
-              );
+              const primaryContact =
+                details.contact_persons.find((contact) => contact.is_primary_contact) ||
+                details.contact_persons.find((contact) => contact.is_primary_contact !== false);
               const primaryPortal = PORTAL_STATE[portalStateOf(primaryContact)];
               return (
                 <Box
@@ -1020,7 +1022,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
                     {!inviteLoading && (
                       <>
                         {primaryPortal.action && <span style={{ color: "#ddd" }}> | </span>}
-                        <Link
+                        <CanSendEmail><Link
                           href={`/common/customerEmail?org_id=${
                             localStorage.getItem("organization_id") || ""
                           }&contact_id=${
@@ -1035,7 +1037,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
                           }}
                         >
                           Send Email
-                        </Link>
+                        </Link></CanSendEmail>
                       </>
                     )}
                   </Box>
@@ -2054,12 +2056,12 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
             <ListItemText primary="Make Primary" primaryTypographyProps={{ fontSize: '13px' }} />
           </MenuItem>
           
-          <MenuItem onClick={() => handleMenuOption('email')} sx={menuItemStyles}>
+          <CanSendEmail><MenuItem onClick={() => handleMenuOption('email')} sx={menuItemStyles}>
             <ListItemIcon sx={{ minWidth: '30px' }}>
               <EditIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText primary="Send Email" primaryTypographyProps={{ fontSize: '13px' }} />
-          </MenuItem>
+          </MenuItem></CanSendEmail>
           
           <MenuItem onClick={() => handleMenuOption('delete')} sx={menuItemStyles}>
             <ListItemIcon sx={{ minWidth: '30px', color: '#f44336' }}>
@@ -2131,7 +2133,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
           >
             You can request your contact to directly update the GSTIN by sending
             an email.
-            <Link
+            <CanSendEmail><Link
               href={`/common/customerEmail?org_id=${
                 localStorage.getItem("organization_id") || ""
               }&contact_id=${details?.contact_id || ""}&email_type=${
@@ -2146,7 +2148,7 @@ const Overview = ({ details, callAPI, moduleKey }: any) => {
               }}
             >
               Send Email
-            </Link>
+            </Link></CanSendEmail>
           </Typography>
         </Box>
         <Divider sx={{ mb: 2 }} />

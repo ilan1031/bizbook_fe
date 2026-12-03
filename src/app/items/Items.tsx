@@ -1,4 +1,5 @@
 "use client";
+import UnitSelect from "../../components/units/UnitSelect";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { ListItemButton,
   Box,
@@ -512,6 +513,7 @@ const Items = ({ formik }: any) => {
         ...line,
         item_id: item.item_id || item._id || "",
         details: item.name,
+        unit: item.unit || "",
         rate: rate,
         sku: item.sku || "",
         item_name: item.name,
@@ -659,6 +661,7 @@ const Items = ({ formik }: any) => {
       id: Date.now() + Math.random(), // Ensure unique IDs
       item_id: item.item_id || item._id || "",
       details: item.name,
+      unit: item.unit || "",
       quantity: item.quantity,
       rate: parseFloat(item.purchase_rate) || item.rate || 0,
       tax: "",
@@ -1101,6 +1104,11 @@ const Items = ({ formik }: any) => {
                           border: "none", // Prevents border on focus
                         },
                       }}
+                    />
+                    <UnitSelect
+                      value={item.unit}
+                      onChange={(v) => formik.setFieldValue(`items[${index}].unit`, v)}
+                      sx={{ mt: 0.5, fontSize: "12px", backgroundColor: "white" }}
                     />
                   </TableCell>
                   <TableCell

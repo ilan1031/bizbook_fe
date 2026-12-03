@@ -1224,6 +1224,7 @@
 
 "use client";
 
+import CanSendEmail from "../../../components/permissions/CanSendEmail";
 import { useState } from "react";
 import {
   Box,
@@ -1791,7 +1792,7 @@ doc.line(titleXStart, dateY + 2, titleXEnd, dateY + 2);
   <DownloadIcon sx={{ fontSize: 20 }} />
 </IconButton>
 
-<Button
+<CanSendEmail><Button
   variant="contained"
   color="primary"
   size="small"
@@ -1804,7 +1805,7 @@ doc.line(titleXStart, dateY + 2, titleXEnd, dateY + 2);
   onClick={handleSendEmail}
 >
   SEND EMAIL
-</Button>
+</Button></CanSendEmail>
 
 
         </Box>

@@ -2930,6 +2930,7 @@ const NewRecurringBill = (_props?: any) => {
           line_items: (bill.items || []).map((item) => ({
             item_id: item.item_id || "",
             name: item.item_name || item.details || "",
+            unit: item.unit || "",
             account: item.account_name || "Cost of Goods Sold",
             account_id: item.account_id || "",
             quantity: Number(item.quantity) || 1,

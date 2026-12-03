@@ -305,7 +305,7 @@ const CustomerForm = (_props?: any) => {
         const data = response.data.data;
         router.push(`/sales/customer/${data.contact_id}`);
       } catch (error) {
-        showMessage("Something went wrong", "error");
+        showMessage((error as any)?.message || "Something went wrong", "error");
       } finally {
         setIsSubmitting(false);
       }

@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../../components/permissions/CanSendEmail";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Grid,
@@ -2514,9 +2515,9 @@ const InvoiceCreationPage = (_props?: any) => {
               placeholder="dd/MM/yyyy"
               sx={{
                 ...commonInputStyle,
-                '& input[type="date"]::-webkit-calendar-picker-indicator': {
                 ml: { xs: 5, xl: 0 }, // lines up with Invoice Date when on its own row
                 maxWidth: { xs: 146, xl: "none" },
+                '& input[type="date"]::-webkit-calendar-picker-indicator': {
                   cursor: "pointer" as const,
                 },
                 '& input[type="date"]::-webkit-datetime-edit': {
@@ -3051,7 +3052,7 @@ const InvoiceCreationPage = (_props?: any) => {
               >
                 Save as Draft
               </Button>
-              <Button
+              <CanSendEmail><Button
                 variant="contained"
                 sx={{
                   marginRight: "8px",
@@ -3061,7 +3062,7 @@ const InvoiceCreationPage = (_props?: any) => {
                 disabled={formik.isSubmitting}
               >
                 Save and Send
-              </Button>
+              </Button></CanSendEmail>
               <Button
                 variant="outlined"
                 type="button"

@@ -1,4 +1,5 @@
 "use client";
+import UnitSelect from "../../../components/units/UnitSelect";
 import React, { useState, useEffect } from "react";
 import { Formik, Form, Field } from "formik";
 import * as Yup from "yup";
@@ -33,13 +34,6 @@ import apiService from "../../../services/axiosService";
 import { useSnackbar } from "../../../components/SnackbarProvider";
 import { useRouter, useSearchParams } from "next/navigation";
 import CloseIcon from "@mui/icons-material/Close";
-
-const unitOptions = [
-  { value: "pcs", label: "Pieces" },
-  { value: "kg", label: "Kilograms" },
-  { value: "ltr", label: "Liters" },
-  { value: "box", label: "Box" },
-];
 
 const taxPreferenceOptions = [
   { value: "", label: "" },
@@ -557,23 +551,11 @@ const NewItemForm = ({ onClose } = {} as any) => {
                           }}
                           error={touched.unit && !!(errors.unit as any)}
                         >
-                          <Select
+                          <UnitSelect
                             name="unit"
                             value={values.unit}
-                            onChange={handleChange}
-                            onBlur={handleBlur}
-                            displayEmpty
-                            variant="outlined"
-                          >
-                            <MenuItem disabled value="">
-                              <em></em>
-                            </MenuItem>
-                            {unitOptions.map((option) => (
-                              <MenuItem key={option.value} value={option.value}>
-                                {option.label}
-                              </MenuItem>
-                            ))}
-                          </Select>
+                            onChange={(v) => setFieldValue("unit", v)}
+                          />
                           <FormHelperText>
                             {touched.unit && (errors.unit as any)}
                           </FormHelperText>

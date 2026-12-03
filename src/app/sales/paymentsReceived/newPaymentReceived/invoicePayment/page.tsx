@@ -1051,7 +1051,7 @@ const CreateInvoicePayment = (_props?: any) => {
       }
     } catch (error) {
       console.log("Error fetching payment data", error);
-      showMessage("Something went wrong", "error");
+      showMessage((error as any)?.message || "Something went wrong", "error");
     } finally {
       setLoading(false);
     }

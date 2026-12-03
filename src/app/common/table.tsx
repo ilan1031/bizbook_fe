@@ -1213,6 +1213,7 @@
 
 
 "use client";
+import CanSendEmail from "../../components/permissions/CanSendEmail";
 import React, { useState, useEffect } from "react";
 import {
   TableContainer,
@@ -2273,7 +2274,7 @@ export default function CustomizedTable({
                                           />
                                         </MenuItem>
                                         {value !== "recurring_invoice" && (
-                                          <MenuItem
+                                          <CanSendEmail><MenuItem
                                             sx={menuItemStyles}
                                             onClick={() =>
                                               router.push(
@@ -2295,7 +2296,7 @@ export default function CustomizedTable({
                                               className="menu-text"
                                               primary="Email Customer"
                                             />
-                                          </MenuItem>
+                                          </MenuItem></CanSendEmail>
                                         )}
                                       </>
                                     ) : (

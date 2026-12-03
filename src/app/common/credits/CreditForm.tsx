@@ -1,5 +1,6 @@
 "use client";
 
+import UnitSelect from "../../../components/units/UnitSelect";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Alert,
@@ -25,7 +26,7 @@ import apiService from "../../../services/axiosService";
 import { useSnackbar } from "../../../components/SnackbarProvider";
 import { CREDIT_KINDS, formatINR, headerCellSx, isValidAmount, toPaise } from "./creditConfig";
 
-const emptyLine = (account = null) => ({ item_id: "", name: "", quantity: "1", rate: "", gst_rate: 0, hsn_or_sac: "", account });
+const emptyLine = (account = null) => ({ item_id: "", name: "", unit: "", quantity: "1", rate: "", gst_rate: 0, hsn_or_sac: "", account });
 const GST_RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28];
 
 // Create a credit, or edit one (`creditNumber`) that hasn't been used yet.
@@ -85,6 +86,7 @@ export default function CreditForm({ kind, creditNumber = null }: any) {
           cr.line_items.map((l) => ({
             item_id: l.item_id,
             name: l.name,
+            unit: l.unit || "",
             quantity: String(l.quantity),
             rate: String(l.rate),
             gst_rate: Number(l.gst_rate) || 0,
@@ -132,6 +134,7 @@ export default function CreditForm({ kind, creditNumber = null }: any) {
         line_items: lines.map((l) => ({
           item_id: l.item_id,
           name: l.name.trim(),
+          unit: l.unit || "",
           quantity: Number(l.quantity),
           rate: Number(l.rate),
           account_id: l.account.account_id,
@@ -270,6 +273,7 @@ export default function CreditForm({ kind, creditNumber = null }: any) {
                           updateLine(index, {
                             name: v.name,
                             item_id: v.item_id,
+                            unit: v.unit || "",
                             rate: v.rate ? String(v.rate) : line.rate,
                             ...(withGst ? { gst_rate: Number(v.gst_rate) || 0, hsn_or_sac: v.hsn_or_sac || "" } : {}),
                           });
@@ -303,6 +307,11 @@ export default function CreditForm({ kind, creditNumber = null }: any) {
                       value={line.quantity}
                       onChange={(e) => updateLine(index, { quantity: (e.target as any).value })}
                       inputProps={{ inputMode: "decimal", style: { textAlign: "right" as const } }}
+                    />
+                    <UnitSelect
+                      value={line.unit}
+                      onChange={(v) => updateLine(index, { unit: v })}
+                      sx={{ mt: 0.5, fontSize: "12px", backgroundColor: "white" }}
                     />
                   </TableCell>
                   <TableCell sx={{ py: 1 }}>

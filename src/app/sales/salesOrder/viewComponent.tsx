@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../components/permissions/CanSendEmail";
 import { useTemplateView } from "../../common/templates/DocumentTemplate";
 import React, { useState } from "react";
 import {
@@ -1874,7 +1875,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
                             <DeleteOutlineIcon fontSize="small" />
                             Delete
                           </MenuItem>
-                          <MenuItem
+                          <CanSendEmail><MenuItem
                             sx={{
                               fontSize: "13px",
                               py: 1.5,
@@ -1894,7 +1895,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
                           >
                             <MailOutlineIcon fontSize="small" />
                             Email
-                          </MenuItem>
+                          </MenuItem></CanSendEmail>
                           <MenuItem
                             sx={{
                               fontSize: "13px",
@@ -2182,7 +2183,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
               </>
             ) : (
               <>
-                <Button onClick={() => router.push(`/sales/salesOrder/${data?.salesorder_id}/email`)}
+                <CanSendEmail><Button onClick={() => router.push(`/sales/salesOrder/${data?.salesorder_id}/email`)}
                   variant="contained"
                   sx={{
                     ml: 2,
@@ -2193,7 +2194,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
                   }}
                 >
                   Send Sales Order
-                </Button>
+                </Button></CanSendEmail>
                 <Button
                   variant="outlined"
                   type="button"
@@ -2436,7 +2437,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
                                     <DeleteOutlineIcon fontSize="small" />
                                     Delete
                                   </MenuItem>
-                                  <MenuItem
+                                  <CanSendEmail><MenuItem
                                     sx={{
                                       fontSize: "13px",
                                       py: 1.5,
@@ -2455,7 +2456,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
                                   >
                                     <MailOutlineIcon fontSize="small" />
                                     Email
-                                  </MenuItem>
+                                  </MenuItem></CanSendEmail>
                                   <MenuItem
                                     sx={{
                                       fontSize: "13px",
@@ -2774,7 +2775,7 @@ const SalesView = ({ data, organizationData, callViewAPI, loading }: any) => {
                 <IconButton size="small">
                   <Mail width="16px" />
                 </IconButton>
-                <Box>Email</Box>
+                <CanSendEmail><Box>Email</Box></CanSendEmail>
               </Box>
               <Divider orientation="vertical" flexItem />
             </>

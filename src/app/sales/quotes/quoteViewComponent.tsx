@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../components/permissions/CanSendEmail";
 import React, { useState } from "react";
 import {
   Box,
@@ -920,7 +921,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
               <strong>WHAT`S NEXT?</strong> Go ahead and email this quote to
               your customer or simply mark it as sent.
             </Typography>
-            <Button
+            <CanSendEmail><Button
               size="small"
               className="button-submitadd"
               variant="contained"
@@ -937,7 +938,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
               }
             >
               Send Quote
-            </Button>
+            </Button></CanSendEmail>
 
             <Button
               size="small"
@@ -1604,7 +1605,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
             <IconButton size="small">
               <Mail width="16px" />
             </IconButton>
-            <Box>Send</Box>
+            <CanSendEmail><Box>Send</Box></CanSendEmail>
           </Box>
           <Divider orientation="vertical" flexItem />
 
@@ -1616,7 +1617,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
             elevation={3}
             sx={{ borderRadius: 2 }}
           >
-            <MenuItem
+            <CanSendEmail><MenuItem
               onClick={() =>
                 router.push(`/sales/quotes/${data?.quote_id}/email`)
               }
@@ -1633,7 +1634,7 @@ const QuotesView = ({ data, callViewAPI,organizationData }: any) => {
                 sx={{ marginRight: 1 }}
               />
               Send Email
-            </MenuItem>
+            </MenuItem></CanSendEmail>
             <MenuItem
               onClick={handleClose}
               sx={{

@@ -567,7 +567,7 @@ const ExpenseViewComponent = (_props?: any) => {
       }
     } catch (error) {
       console.log("Something went wrong", error);
-      showMessage("Something went wrong", "error");
+      showMessage((error as any)?.message || "Something went wrong", "error");
     }
   };
   const handleDeleteClick = () => {

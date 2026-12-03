@@ -97,7 +97,7 @@ export default function ExpenseTabs(_props?: any) {
       }
     } catch (error) {
       console.log("getPaymentData error", error);
-      showMessage("Something went wrong", "error");
+      showMessage((error as any)?.message || "Something went wrong", "error");
     }
   };
   const handleChange = (event, newValue) => {

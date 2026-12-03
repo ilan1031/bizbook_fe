@@ -1,4 +1,5 @@
 "use client";
+import UnitSelect from "../../../../components/units/UnitSelect";
 import React, { useEffect, useState } from "react";
 import {
   Box,
@@ -241,6 +242,7 @@ export default function InvoiceItemTable({ formik }: any) {
         ...currentItems[index],
         item_id: newValue.item_id || newValue.id,
         name: newValue.name,
+        unit: newValue.unit || "",
         rate: rate,
         gst_rate: newValue.is_taxable === false ? 0 : Number(newValue.gst_rate) || 0,
         amount: amount,
@@ -572,6 +574,11 @@ export default function InvoiceItemTable({ formik }: any) {
           InputProps={{
             inputProps: { style: { textAlign: "right" as const } },
           }}
+        />
+        <UnitSelect
+          value={item.unit}
+          onChange={(v) => formik.setFieldValue(`line_items[${index}].unit`, v)}
+          sx={{ mt: 0.5, fontSize: "12px", backgroundColor: "white" }}
         />
       </Box>
       <Box sx={{ flex: 1, p: 2, textAlign: "center" as const }}>

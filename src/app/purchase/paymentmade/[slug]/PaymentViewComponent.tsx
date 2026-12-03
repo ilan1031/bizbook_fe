@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../../components/permissions/CanSendEmail";
 import React, { useEffect, useState } from "react";
 import {
   Box,
@@ -514,7 +515,7 @@ const PaymentViewComponent = (data) => {
       }
     } catch (error) {
       console.error("Error updating payment status:", error);
-      showMessage("Failed to update payment status", "error");
+      showMessage((error as any)?.message || "Failed to update payment status", "error");
     }
   };
 
@@ -878,7 +879,7 @@ const PaymentViewComponent = (data) => {
             Edit
           </Box>
           {/* Send Email */}
-          <Box
+          <CanSendEmail><Box
             sx={{
               display: "flex" as const,
               alignItems: "center" as const,
@@ -903,7 +904,7 @@ const PaymentViewComponent = (data) => {
               <MailOutlineOutlinedIcon fontSize="small" />
             </IconButton>
             <Box>Email</Box>
-          </Box>
+          </Box></CanSendEmail>
           {/* Status change buttons based on current status */}
           {(String(thePayment?.payment?.status || "").toLowerCase() === "draft" || 
             String(thePayment?.payment?.status || "") === "1") && (

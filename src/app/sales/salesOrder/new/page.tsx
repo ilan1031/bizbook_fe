@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../../components/permissions/CanSendEmail";
 import React, { useState, useRef, useEffect } from "react";
 import {
   Grid,
@@ -2788,7 +2789,7 @@ const SalesOrderCreation = (_props?: any) => {
             >
               Save as Draft
             </Button>
-            <Button
+            <CanSendEmail><Button
               variant="contained"
               sx={{
                 // ...commonButtonStyle,
@@ -2806,7 +2807,7 @@ const SalesOrderCreation = (_props?: any) => {
               disabled={formik.isSubmitting}
             >
               Save and Send
-            </Button>
+            </Button></CanSendEmail>
             <Button
               variant="outlined"
               sx={

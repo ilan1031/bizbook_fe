@@ -1,3 +1,4 @@
+import CanSendEmail from "../../../components/permissions/CanSendEmail";
 import {
   Avatar,
   Button,
@@ -303,7 +304,7 @@ const ContactPersonList = ({
           <ListItemText className="menu-text" primary="Mark as Primary" />
         </MenuItem>
         {selectedContact?.email && (
-  <MenuItem
+  <CanSendEmail><MenuItem
     onClick={() => {
       handleCloseContactMenu();
       const orgId = localStorage.getItem("organization_id") || "";
@@ -318,7 +319,7 @@ const ContactPersonList = ({
     }}
   >
     Send Email
-  </MenuItem>
+  </MenuItem></CanSendEmail>
 )}
 
 

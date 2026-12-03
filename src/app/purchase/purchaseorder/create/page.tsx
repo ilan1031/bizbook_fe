@@ -1,5 +1,6 @@
 "use client";
 
+import CanSendEmail from "../../../../components/permissions/CanSendEmail";
 import React, { useState, useRef, useEffect } from "react";
 import {
   ListItemButton, Box,
@@ -443,6 +444,7 @@ const PurchaseOrderForm = (_props?: any) => {
             tax: item.tax || "",
             amount: item.amount ?? 0,
             sku: item.sku || "",
+            unit: item.unit || "",
             gst_rate: Number(item.gst_rate) || 0,
             item_name: item.item_name || item.itemName || "",
             itemName: item.item_name || item.itemName || "",
@@ -584,6 +586,7 @@ const PurchaseOrderForm = (_props?: any) => {
           tax: item.tax || "",
           amount: item.amount,
           sku: item.sku || "",
+          unit: item.unit || "",
           // The item table keeps the name in item_name.
           item_name: item.item_name || item.itemName || item.details || "",
           itemName: item.item_name || item.itemName || item.details || "",
@@ -1636,7 +1639,7 @@ const PurchaseOrderForm = (_props?: any) => {
                           Save as Draft
                         </Button>
                       )}
-                      <Button
+                      <CanSendEmail><Button
                         variant="contained"
                         type="submit"
                         disableElevation
@@ -1647,7 +1650,7 @@ const PurchaseOrderForm = (_props?: any) => {
                         }}
                       >
                         Save and Send
-                      </Button>
+                      </Button></CanSendEmail>
                       <Button
                         variant="outlined"
                         onClick={() => router.push("/purchase/purchaseorder")}

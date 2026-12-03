@@ -725,7 +725,7 @@ const RecurringExpense = (_props?: any) => {
             );
       } catch (error) {
         console.error("Error submitting form:", error);
-        showMessage("Failed to submit the form. Please try again.", "error");
+        showMessage((error as any)?.message || "Failed to submit the form. Please try again.", "error");
       } finally {
         setSubmitting(false);
       }

@@ -1,5 +1,6 @@
 "use client";
 
+import CanSendEmail from "../../../components/permissions/CanSendEmail";
 import React, { useState } from "react";
 
 import Head from "next/head";
@@ -407,12 +408,12 @@ export default function View({ details, moduleKey, callViewAPI, uniqueId }: any)
                     }}
                   >
                     <Box>
-                      <MenuItem sx={menuItemStyles} onClick={handleEmail}>
+                      <CanSendEmail><MenuItem sx={menuItemStyles} onClick={handleEmail}>
                         <ListItemText
                           className="menu-text"
                           primary={moduleKey === "Vendor" ? "Email Vendor" : "Email Customer"}
                         />
-                      </MenuItem>
+                      </MenuItem></CanSendEmail>
                       <MenuItem sx={menuItemStyles} onClick={handleClone}>
                         <ListItemText className="menu-text" primary="Clone" />
                       </MenuItem>

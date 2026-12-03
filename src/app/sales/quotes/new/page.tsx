@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../../components/permissions/CanSendEmail";
 import React, { useEffect, useState } from "react";
 import {
   Grid,
@@ -1110,7 +1111,7 @@ const QuoteCreationPage = (_props?: any) => {
         }
       } catch (error) {
         console.error("Error creating quote:", error);
-        showMessage("Failed to create quote", "error");
+        showMessage((error as any)?.message || "Failed to create quote", "error");
       } finally {
         setSubmitting(false);
       }
@@ -2536,7 +2537,7 @@ const QuoteCreationPage = (_props?: any) => {
             >
               Save as Draft
             </Button>
-            <Button
+            <CanSendEmail><Button
               variant="contained"
               sx={{
                 // ...commonButtonStyle,
@@ -2553,7 +2554,7 @@ const QuoteCreationPage = (_props?: any) => {
               type="button"
             >
               Save and Send
-            </Button>
+            </Button></CanSendEmail>
             <Button
               variant="outlined"
               sx={

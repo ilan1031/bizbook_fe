@@ -377,6 +377,10 @@ const CustomerForm = (_props?: any) => {
             : {},
         };
 
+        // The fetched contact carries the business's own details; they aren't
+        // part of the customer, and a bad value there would block this save.
+        delete (formattedData as any).organization;
+
         // Make API call
         const response = await apiService({
           method: "PUT", // Use PUT for updates, POST for creation
@@ -393,7 +397,7 @@ const CustomerForm = (_props?: any) => {
         }
       } catch (error) {
         console.error("Error saving Customer details:", error);
-        showMessage("Something went wrong", "error");
+        showMessage((error as any)?.message || "Something went wrong", "error");
       } finally {
         setIsSubmitting(false);
       }

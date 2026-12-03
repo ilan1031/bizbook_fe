@@ -536,7 +536,7 @@ const RecurringExpenseViewComponent = (_props?: any) => {
     } catch (error) {
       console.log("Error stopping recurring expense:", error);
       // setError("An error occurred while stopping the recurring expense");
-      showMessage("Something went wrong", "error");
+      showMessage((error as any)?.message || "Something went wrong", "error");
     } finally {
       setLoading(false);
       handleClose();
@@ -569,7 +569,7 @@ const RecurringExpenseViewComponent = (_props?: any) => {
     } catch (error) {
       console.log("Error stopping recurring expense:", error);
       // setError("An error occurred while stopping the recurring expense");
-      showMessage("Something went wrong", "error");
+      showMessage((error as any)?.message || "Something went wrong", "error");
     } finally {
       setLoading(false);
       handleClose();

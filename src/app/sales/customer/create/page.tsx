@@ -469,7 +469,7 @@ const CustomerForm = (_props?: any) => {
         router.push(`/sales/customer/${data.contact_id}`);
       } catch (error) {
         console.error("Error saving Customer details:", error);
-        showMessage("Something went wrong", "error");
+        showMessage((error as any)?.message || "Something went wrong", "error");
       } finally {
         setIsSubmitting(false);
       }

@@ -287,7 +287,7 @@ const MyClientOnlyComponent = (_props?: any) => {
         fetchEmployee(page.current, limit.current, searchTerm);
       }
     } catch (error) {
-      showMessage("Something went wrong.", "error");
+      showMessage((error as any)?.message || "Something went wrong.", "error");
     }
   };
 

@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../components/permissions/CanSendEmail";
 import { useTemplateView } from "../../common/templates/DocumentTemplate";
 import React, { useEffect, useState } from "react";
 import {
@@ -2552,7 +2553,7 @@ const BillManagementApp = (_props?: any) => {
               <Divider orientation="vertical" flexItem />
 
               {/* Email */}
-              <Box
+              <CanSendEmail><Box
                 sx={buttonStyle}
                 onClick={() =>
                   router.push(`/purchase/purchaseorder/${Purchase_ID}/email`)
@@ -2562,7 +2563,7 @@ const BillManagementApp = (_props?: any) => {
                   <Mail width="16px" />
                 </IconButton>
                 <Box>Send Email</Box>
-              </Box>
+              </Box></CanSendEmail>
               <Divider orientation="vertical" flexItem />
             </>
           )}

@@ -567,6 +567,7 @@ const AddItemsInBulkDialog = ({ open, onClose, itemList, formik }: any) => {
         rate: item.rate || 0,
         amount: quantities[item.id] * (item.rate || 0),
         name: item.name,
+        unit: item.unit || "",
       }));
 
     formik.setFieldValue("line_items", [

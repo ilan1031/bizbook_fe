@@ -381,6 +381,9 @@ const VendorForm = (_props?: any) => {
             : {},
         };
 
+        // The business's own details aren't part of the vendor.
+        delete (formattedData as any).organization;
+
         // Make API call
         const response = await apiService({
           method: "PUT", // Use PUT for updates, POST for creation
@@ -397,7 +400,7 @@ const VendorForm = (_props?: any) => {
         }
       } catch (error) {
         console.error("Error saving Vendor details:", error);
-        showMessage("Something went wrong", "error");
+        showMessage((error as any)?.message || "Something went wrong", "error");
       } finally {
         setIsSubmitting(false);
       }

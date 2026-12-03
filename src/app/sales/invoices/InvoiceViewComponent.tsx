@@ -1,4 +1,5 @@
 "use client";
+import CanSendEmail from "../../../components/permissions/CanSendEmail";
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -1119,7 +1120,7 @@ const InvoiceView = ({
               <strong>WHAT`S NEXT?</strong> Send this Invoice to your customer
               or mark it as Sent.
             </Typography>
-            <Button
+            <CanSendEmail><Button
               size="small"
               className="button-submitadd"
               variant="contained"
@@ -1136,7 +1137,7 @@ const InvoiceView = ({
               }
             >
               Send Invoice
-            </Button>
+            </Button></CanSendEmail>
             <Button
               size="small"
               sx={{
@@ -2074,7 +2075,7 @@ const InvoiceView = ({
                 <IconButton size="small">
                   <Mail width="16px" />
                 </IconButton>
-                <Box>Send</Box>
+                <CanSendEmail><Box>Send</Box></CanSendEmail>
               </Box>
               <Divider orientation="vertical" flexItem />
             </>

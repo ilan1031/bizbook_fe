@@ -633,7 +633,7 @@ const DeliveryChallanCreationPage = (_props?: any) => {
         }
       } catch (error) {
         console.error("Error creating DeliveryChallan:", error);
-        showMessage("Failed to create DeliveryChallan", "error");
+        showMessage((error as any)?.message || "Failed to create DeliveryChallan", "error");
       } finally {
         setSubmitting(false);
       }

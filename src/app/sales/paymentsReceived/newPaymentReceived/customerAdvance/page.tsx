@@ -572,7 +572,7 @@ const CustomerAdvance = (_props?: any) => {
           showMessage(`Failed to submit: ${error.message}`, "error");
         } else {
           showMessage(
-            "Failed to submit the payment. Please try again.",
+            (error as any)?.message || "Failed to submit the payment. Please try again.",
             "error"
           );
         }
@@ -699,7 +699,7 @@ const CustomerAdvance = (_props?: any) => {
       }
     } catch (error) {
       console.log("getPaymentData error", error);
-      showMessage("Something went wrong while fetching payment data", "error");
+      showMessage((error as any)?.message || "Something went wrong while fetching payment data", "error");
     } finally {
       setLoading(false);
     }

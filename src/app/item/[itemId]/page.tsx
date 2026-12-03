@@ -253,7 +253,7 @@ const ItemSplitView = (_props?: any) => {
       // You can add logic here to refresh the list
     } catch (err) {
       console.error("Error creating item:", err);
-      showMessage("Failed to create item", "error");
+      showMessage((err as any)?.message || "Failed to create item", "error");
     }
   };
 
@@ -275,7 +275,7 @@ const ItemSplitView = (_props?: any) => {
       setItem(response.data.data || response.data);
     } catch (err) {
       console.error("Error updating item:", err);
-      showMessage("Failed to update item", "error");
+      showMessage((err as any)?.message || "Failed to update item", "error");
     }
   };
 

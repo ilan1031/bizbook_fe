@@ -100,7 +100,8 @@ const ContactPersonPopup = ({
       is_added_in_portal:initialData.is_added_in_portal,
       can_invite:initialData.can_invite,
       organization_id: organization_id,
-      is_primary_contact: primary,
+      // Editing keeps the person's primary flag.
+      is_primary_contact: initialData.is_primary_contact ?? primary,
     };
   };
 

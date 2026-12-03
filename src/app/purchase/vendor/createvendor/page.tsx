@@ -697,7 +697,7 @@ const VendorForm = (_props?: any) => {
         console.error("Error saving vendor details:", error);
 
         // Show error notification
-        showMessage("Failed to create Vendor. Please try again.", "error");
+        showMessage((error as any)?.message || "Failed to create Vendor. Please try again.", "error");
       } finally {
         setIsSubmitting(false);
       }
