@@ -351,7 +351,7 @@ const Customer = (_props?: any) => {
             width: "340px",
             backgroundColor: "white",
             flexShrink: 0,
-            display: { xs: "none", md: "flex" },
+            display: { xs: "none", lg: "flex" },
             flexDirection: "column" as const,
             height: "100%",
           }}

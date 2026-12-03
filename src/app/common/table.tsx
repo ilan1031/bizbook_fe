@@ -1601,24 +1601,21 @@ export default function CustomizedTable({
       <Box
         sx={{
           flexGrow: 1,
+          minHeight: 0,
           position: "relative" as const,
           paddingBottom: showPagination ? "80px" : "0px",
         }}
       >
+        {/* The table scrolls inside this box (both ways), so a wide table never
+            pushes the page sideways and the header row stays in view. */}
         <TableContainer
           component={Paper}
           sx={{
             boxShadow: "none",
             width: "100%",
+            maxHeight: "100%",
             borderRadius: "0px",
-            // Make table scrollable only if there are more than 8 columns
-            overflow:
-              (columnList.length > 0 
-                ? columnList.filter((col) => col.is_default_select_column)
-                : columns
-              ).length > 8
-                ? "auto"
-                : "visible",
+            overflow: "auto" as const,
             position: "relative" as const, // Required for fixed columns
           }}
         >
@@ -1633,8 +1630,20 @@ export default function CustomizedTable({
                 ).length > 8
                   ? "auto"
                   : "fixed",
-              minWidth: "100%",
+              // Each column keeps at least 110px; on a narrow screen the table
+              // scrolls sideways in its box instead of cutting every value short.
+              // (100% less the 10px left margin, so it never overflows by 10px.)
+              minWidth: `max(calc(100% - 10px), ${
+                (columnList.length > 0
+                  ? columnList.filter((col) => col.is_default_select_column)
+                  : columns
+                ).length * 110 + 60
+              }px)`,
+              width: "calc(100% - 10px)",
               marginLeft: "10px",
+              // Below 1400px, size columns to their content (the table scrolls
+              // in its box) rather than equal slices that cut every value short.
+              "@media (max-width: 1399.95px)": { tableLayout: "auto" },
             }}
           >
             {/* Fixed Table Header */}

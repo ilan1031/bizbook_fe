@@ -1842,7 +1842,7 @@ const InvoiceEditPage = (_props?: any) => {
             {/* Due Date */}
             <Grid
               item
-              sx={{ display: "flex" as const, alignItems: "center" as const, gap: 1, mr: 50 }}
+              sx={{ display: "flex" as const, alignItems: "center" as const, gap: 1, mr: { xs: 0, xl: 50 }, flexBasis: { xs: "100%", xl: "auto" }, mt: { xs: 1.5, xl: 0 } }}
             >
               <Typography
                 variant="subtitle2"
@@ -1862,7 +1862,7 @@ const InvoiceEditPage = (_props?: any) => {
                   formik.touched.due_date && Boolean((formik.errors.due_date as any))
                 }
                 helperText={formik.touched.due_date && (formik.errors.due_date as any)}
-                sx={{ ...commonInputStyle, width: "120px" }}
+                sx={{ ...commonInputStyle, width: "120px", ml: { xs: 5, xl: 0 } }}
               />
             </Grid>
           </Grid>
@@ -2329,7 +2329,8 @@ const InvoiceEditPage = (_props?: any) => {
         <Box
           sx={{
             height: "70px",
-            width: "100%",
+            left: "var(--content-left, 0px)", // end at the window edge, not past it
+            right: 0,
             position: "fixed" as const,
             bottom: 0,
             zIndex: 1000,
@@ -2337,7 +2338,6 @@ const InvoiceEditPage = (_props?: any) => {
             bgcolor: "white",
             alignItems: "center" as const,
             padding: "0 16px",
-            ml: -3,
             display: "flex" as const,
           }}
         >

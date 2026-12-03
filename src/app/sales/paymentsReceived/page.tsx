@@ -414,7 +414,7 @@ const Customer = (_props?: any) => {
         <DotLoader />
       ) : (
         <Grid container>
-          <Grid bgcolor="white" item md={12}>
+          <Grid bgcolor="white" item xs={12}>
             {welcomePg ? (
               <></>
             ) : (

@@ -3965,7 +3965,8 @@ const RecurringExpense = (_props?: any) => {
               p: 2,
               position: "fixed" as const,
               bottom: 0,
-              width: "100%",
+              left: "var(--content-left, 0px)", // end at the window edge, not past it
+              right: 0,
               // ml: recurringexpense_id ? -2.5 : -4.5,
             }}
           >

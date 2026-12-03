@@ -293,7 +293,7 @@
 
 //   return (
 //     <Grid container>
-//       <Grid bgcolor="white" item md={12}>
+//       <Grid bgcolor="white" item xs={12}>
 //         <Toolbar
 //           sx={{
 //             display: "flex" as const,
@@ -1115,7 +1115,7 @@ const ItemsTable = (_props?: any) => {
 
   return (
     <Grid container>
-      <Grid bgcolor="white" item md={12}>
+      <Grid bgcolor="white" item xs={12}>
         <Toolbar
           sx={{
             display: "flex" as const,

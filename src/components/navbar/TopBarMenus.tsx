@@ -178,7 +178,7 @@ export function GlobalSearch(_props?: any) {
   const term = q.trim();
   return (
     <ClickAwayListener onClickAway={() => setOpen(false)}>
-      <Box ref={setBoxEl} sx={{ position: "relative" as const }}>
+      <Box ref={setBoxEl} sx={{ position: "relative" as const, flex: "0 1 320px", minWidth: 120 }}>
         <Box
           sx={{
             display: "flex" as const,
@@ -186,7 +186,7 @@ export function GlobalSearch(_props?: any) {
             backgroundColor: "menu.text.normal",
             borderRadius: "6px",
             px: 1,
-            width: 320,
+            width: "100%",
           }}
         >
           <SearchIcon fontSize="small" sx={{ color: "#94a3b8" }} />
@@ -206,7 +206,7 @@ export function GlobalSearch(_props?: any) {
           {loading && <CircularProgress size={14} />}
         </Box>
         <Popper open={open && term.length >= 2} anchorEl={boxEl} placement="bottom-start" sx={{ zIndex: 1400 }}>
-          <Paper sx={{ mt: 0.5, width: 380, maxHeight: 420, overflowY: "auto" as const, boxShadow: 6 }}>
+          <Paper sx={{ mt: 0.5, width: 380, maxWidth: "calc(100vw - 16px)", maxHeight: 420, overflowY: "auto" as const, boxShadow: 6 }}>
             {!loading && results.length === 0 ? (
               <Typography sx={{ p: 2, fontSize: 14, color: "text.secondary" }}>
                 No matches for &quot;{term}&quot;.

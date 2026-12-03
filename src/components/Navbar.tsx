@@ -213,12 +213,12 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
           </Typography>
         </Box>
         {/* Center - Refresh & Search */}
-        <Box display="flex" alignItems="center" flex={1} minWidth={0} overflow={{ xs: "hidden", md: "visible" }} ml={{ xs: 1, md: 6 }}>
+        <Box display="flex" alignItems="center" flex={1} minWidth={0} overflow="hidden" ml={{ xs: 1, md: 2, lg: 6 }}>
           <RefreshButton />
           {perms?.can("globalSearch") && <GlobalSearch />}
         </Box>
         {/* Right Side Controls (on a phone the gaps are narrower, so the bar fits 390px) */}
-        <Box display="flex" alignItems="center" ml={{ xs: 0, sm: 4 }}>
+        <Box display="flex" alignItems="center" flexShrink={0} ml={{ xs: 0, sm: 1, lg: 4 }}>
           <Box>
             {/* Org Dropdown */}
             <Button
@@ -236,7 +236,17 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
               }}
             >
               {/* The name is hidden on a phone so the bar fits 390px; the arrow still opens the list. */}
-              <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+              <Box
+                component="span"
+                sx={{
+                  display: { xs: "none", sm: "inline-block" },
+                  maxWidth: { sm: 140, lg: "none" },
+                  overflow: "hidden" as const,
+                  textOverflow: "ellipsis" as const,
+                  whiteSpace: "nowrap" as const,
+                  verticalAlign: "middle",
+                }}
+              >
                 {currentOrgName.length > 18 ? `${currentOrgName.slice(0, 18)}...` : currentOrgName}
               </Box>{" "}
               <ArrowDropDown />
@@ -393,7 +403,7 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
               display: "flex" as const,
               alignItems: "center" as const,
               justifyContent: "center" as const,
-              mx: 2,
+              mx: { xs: 1, lg: 2 },
               fontWeight: 600,
               cursor: "pointer" as const,
             }}

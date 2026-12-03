@@ -374,7 +374,7 @@ const RecurringExpense = (_props?: any) => {
         <DotLoader />
       ) : (
         <Grid container>
-          <Grid bgcolor="white" item md={12}>
+          <Grid bgcolor="white" item xs={12}>
             {selected.length > 0 ? (
               // Show selection toolbar when items are selected
               <BulkActionsBar

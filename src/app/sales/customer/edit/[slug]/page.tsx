@@ -1046,7 +1046,8 @@ const CustomerForm = (_props?: any) => {
           sx={{
             position: "fixed" as const,
             bottom: 0,
-            width: "100%",
+            left: "var(--content-left, 0px)", // end at the window edge, not past it
+            right: 0,
             backgroundColor: "#fff",
             p: 2,
             display: "flex" as const,

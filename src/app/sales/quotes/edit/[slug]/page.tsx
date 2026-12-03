@@ -2372,7 +2372,8 @@ const QuoteEditPage = (_props?: any) => {
         <Box
           sx={{
             height: "70px",
-            width: "100%",
+            left: "var(--content-left, 0px)", // end at the window edge, not past it
+            right: 0,
             position: "fixed" as const,
             bottom: 0,
             zIndex: 1000,

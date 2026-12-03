@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Box, CssBaseline, CircularProgress, Drawer } from "@mui/material";
+import { Box, CssBaseline, CircularProgress, Drawer, useMediaQuery } from "@mui/material";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -34,6 +34,14 @@ export default function RootLayout({ children }: any) {
     return () => clearTimeout(timer); // Cleanup timer on unmount
   }, []);
   const [collapsed, setCollapsed] = useState<boolean>(false);
+  // Small laptops and landscape tablets (900-1199px wide): the sidebar starts
+  // as the 60px icon strip so the page has room, and folds back after a page
+  // is picked. From 1200px up it stays as the user left it.
+  const midWidth = useMediaQuery(theme.breakpoints.between("md", "lg"), { noSsr: true });
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (midWidth) setCollapsed(true);
+  }, [midWidth, pathname]);
 
   const toggleSidebar = () => {
     setCollapsed((prev) => !prev);
@@ -53,6 +61,10 @@ export default function RootLayout({ children }: any) {
     isPortal ||
     ["/organisation", "/organisation/organisationsetuppage", "/organisation/login", "/organization-list", "/team/accept-invite"].includes(pathname) ||
     pathname.startsWith("/legal/");
+  // How far the content area starts from the left edge of the window (0 below
+  // 900px, where the sidebar is a slide-out menu). Bottom action bars
+  // (position: fixed) use it so they end at the window's right edge.
+  const sidebarWidth = hideLayout || !showSidebar ? 0 : collapsed ? 60 : 240;
   
   return (
     <html lang="en">
@@ -69,7 +81,15 @@ export default function RootLayout({ children }: any) {
       {/* One fixed-height shell: the window itself never scrolls, only the
           content area below. (Before, the navbar plus a 90vh content box was
           taller than the window, so the page showed two scrollbars.) */}
-      <Box sx={{ display: "flex" as const, flexDirection: "column" as const, height: "100vh", overflow: "hidden" as const }}>
+      <Box
+        sx={{
+          display: "flex" as const,
+          flexDirection: "column" as const,
+          height: "100vh",
+          overflow: "hidden" as const,
+          "--content-left": { xs: "0px", md: `${sidebarWidth}px` },
+        }}
+      >
         {!hideLayout && showSidebar && <Navbar onMenuClick={() => setMobileMenu(true)} />}
 
         <Box sx={{ display: "flex" as const, flexGrow: 1, minHeight: 0 }}>
