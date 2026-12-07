@@ -644,9 +644,19 @@ function ManageUserDialog({ user, catalog, onClose, onSave, onRemoveIp }: any) {
                   <TableRow key={page.key} hover>
                     <TableCell sx={{ fontSize: "13px", pl: 3 }}>
                       {page.key === "teamUsers" ? "Staff (add & manage team)" : page.label}
-                      {page.group === "Features" && page.apiOnly && page.key !== "customerPortal" && page.key !== "teamUsers" && (
+                      {page.group === "Features" && page.apiOnly && !["customerPortal", "teamUsers", "sendEmail", "units"].includes(page.key) && (
                         <Typography component="span" sx={{ display: "block" as const, fontSize: "11px", color: "#6c718a" }}>
                           Shown in other screens; off hides it everywhere
+                        </Typography>
+                      )}
+                      {page.key === "sendEmail" && (
+                        <Typography component="span" sx={{ display: "block" as const, fontSize: "11px", color: "#6c718a" }}>
+                          Off: the Send Email buttons are hidden and sending is refused (the superadmin always can)
+                        </Typography>
+                      )}
+                      {page.key === "units" && (
+                        <Typography component="span" sx={{ display: "block" as const, fontSize: "11px", color: "#6c718a" }}>
+                          Create: add new units from any form. Delete: remove unused ones. Everyone can still pick units.
                         </Typography>
                       )}
                       {page.key === "teamUsers" && (
