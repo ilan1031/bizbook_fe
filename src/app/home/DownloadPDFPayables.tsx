@@ -89,7 +89,7 @@ const DownloadPDF = ({ data = [] as any[] }: any) => {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
+    <div>
       <Box {...({} as any)}
         onClick={handleDownload}
         size="small"

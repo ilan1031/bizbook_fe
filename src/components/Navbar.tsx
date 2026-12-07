@@ -207,7 +207,7 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
             variant="h6"
             fontSize={18}
             fontWeight={500}
-            sx={{ display: { xs: "none", sm: "block" } }}
+            sx={{ display: { xs: "none", md: "block" } }}
           >
             Books
           </Typography>
@@ -240,7 +240,7 @@ const Navbar = ({ onMenuClick }: { onMenuClick?: () => void } = {}) => {
                 component="span"
                 sx={{
                   display: { xs: "none", sm: "inline-block" },
-                  maxWidth: { sm: 140, lg: "none" },
+                  maxWidth: { sm: 110, md: 140, lg: "none" }, // leaves the search box room on a tablet
                   overflow: "hidden" as const,
                   textOverflow: "ellipsis" as const,
                   whiteSpace: "nowrap" as const,

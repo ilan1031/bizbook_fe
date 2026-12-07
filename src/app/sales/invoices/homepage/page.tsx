@@ -739,6 +739,7 @@ const InvoiceHomePage = (_props?: any) => {
               alt="Expenses Workflow"
               height={500}
               width={1250}
+              style={{ maxWidth: "100%", height: "auto" }} // shrink with the page
               priority
             />
           </Box>

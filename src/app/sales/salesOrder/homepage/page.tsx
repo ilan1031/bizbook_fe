@@ -674,6 +674,7 @@ const SalesOrderHomePage = (_props?: any) => {
               alt="Sales Order Workflow"
               priority
               width={1000} // Adjust the width
+              style={{ maxWidth: "100%", height: "auto" }} // shrink with the page
               height={450} // Adjust the height accordingly
             />
           </Box>

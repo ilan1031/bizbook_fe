@@ -516,7 +516,7 @@ const Dashboard = (_props?: any) => {
       >
         {/* Header */}
         <AppBar position="static" color="transparent" elevation={0}>
-          <Toolbar sx={{ minHeight: "60px" }}>
+          <Toolbar sx={{ minHeight: { xs: 52, xl: 60 } }}>{/* shorter on a small laptop */}
             <Box sx={{ display: "flex" as const, alignItems: "center" as const, mr: 2 }}>
               <Box
                 component="div"
@@ -553,7 +553,7 @@ const Dashboard = (_props?: any) => {
         </AppBar>
 
         {/* Navigation Tabs */}
-        <Box sx={{ borderBottom: 1, borderColor: "divider", mt: 1.5 }}>
+        <Box sx={{ borderBottom: 1, borderColor: "divider", mt: { xs: 0, xl: 1.5 } }}>
           <Tabs
             value={value}
             onChange={handleChange}
@@ -563,8 +563,8 @@ const Dashboard = (_props?: any) => {
               "& .MuiTab-root": {
                 textTransform: "none" as const,
                 fontSize: "15px",
-                minHeight: "48px",
-                py: 1,
+                minHeight: { xs: "40px", xl: "48px" },
+                py: { xs: 0.5, xl: 1 },
               },
               "& .Mui-selected": {
                 fontWeight: "400" as const,
@@ -583,12 +583,12 @@ const Dashboard = (_props?: any) => {
 
       {/* Main Content - Using Flexbox */}
       <Box
-        sx={{ mt: { xs: 2, md: 3 }, ml: { xs: 1.5, md: 3 }, mr: { xs: 1.5, md: 0 }, display: "flex" as const, flexDirection: "column" as const, gap: 3 }}
+        sx={{ mt: { xs: 2, md: 3 }, mx: { xs: 1.5, md: 3 }, display: "flex" as const, flexDirection: "column" as const, gap: 3 }}
       >
         {!hasOrg && (
           <Alert
             severity="info"
-            sx={{ width: { xs: "100%", md: "95%" } }}
+            sx={{ width: "100%" }}
             action={
               <Button color="inherit" size="small" onClick={() => router.push("/organisation/organisationsetuppage")}>
                 Set up organisation
@@ -599,7 +599,7 @@ const Dashboard = (_props?: any) => {
           </Alert>
         )}
         {/* Row 1: Receivables and Payables */}
-        <Box sx={{ display: "flex" as const, flexDirection: { xs: "column", md: "row" }, gap: 3, width: { xs: "100%", md: "95%" } }}>
+        <Box sx={{ display: { xs: "flex", md: "grid" }, flexDirection: "column" as const, gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 3, width: "100%" }}>
           {/* Receivables Card */}
           <Paper
             elevation={0}
@@ -618,11 +618,13 @@ const Dashboard = (_props?: any) => {
                 justifyContent: "space-between" as const,
                 alignItems: "center" as const,
                 bgcolor: "#f9f9fb",
+                flexWrap: "wrap" as const, // buttons drop under the title on a narrow card
+                gap: 1,
               }}
             >
               <Typography
                 variant="h6"
-                sx={{ fontSize: "18px", fontWeight: "medium" as const }}
+                sx={{ fontSize: "18px", fontWeight: "medium" as const, whiteSpace: "nowrap" as const }}
               >
                 Total Receivables
               </Typography>
@@ -682,7 +684,7 @@ const Dashboard = (_props?: any) => {
               <Box
                 sx={{
                   flex: 1,
-                  px: 3,
+                  px: { xs: 2, xl: 3 },
                   py: 2,
                   borderTop: "1px solid #e0e0e0",
                   borderRight: "1px solid #e0e0e0",
@@ -698,12 +700,12 @@ const Dashboard = (_props?: any) => {
                 >
                   CURRENT
                 </Typography>
-                <Typography variant="h6" sx={{ mt: 1, fontWeight: "medium" as const }}>
+                <Typography variant="h6" sx={{ mt: 1, fontWeight: "medium" as const, whiteSpace: "nowrap" as const, fontSize: { xs: "1rem", xl: "1.25rem" } }}>
                   {formatCurrency(invoicesData.current)}
                 </Typography>
               </Box>
               <Box
-                sx={{ flex: 1, px: 3, py: 2, borderTop: "1px solid #e0e0e0" }}
+                sx={{ flex: 1, px: { xs: 2, xl: 3 }, py: 2, borderTop: "1px solid #e0e0e0" }}
               >
                 <Typography
                   variant="caption"
@@ -717,7 +719,7 @@ const Dashboard = (_props?: any) => {
                 >
                   OVERDUE
                 </Typography>
-                <Typography variant="h6" sx={{ mt: 1, fontWeight: "medium" as const }}>
+                <Typography variant="h6" sx={{ mt: 1, fontWeight: "medium" as const, whiteSpace: "nowrap" as const, fontSize: { xs: "1rem", xl: "1.25rem" } }}>
                   {formatCurrency(invoicesData.overdue)}
                 </Typography>
               </Box>
@@ -742,11 +744,13 @@ const Dashboard = (_props?: any) => {
                 justifyContent: "space-between" as const,
                 alignItems: "center" as const,
                 bgcolor: "#f9f9fb",
+                flexWrap: "wrap" as const, // buttons drop under the title on a narrow card
+                gap: 1,
               }}
             >
               <Typography
                 variant="h6"
-                sx={{ fontSize: "18px", fontWeight: "medium" as const }}
+                sx={{ fontSize: "18px", fontWeight: "medium" as const, whiteSpace: "nowrap" as const }}
               >
                 Total Payables
               </Typography>
@@ -806,7 +810,7 @@ const Dashboard = (_props?: any) => {
               <Box
                 sx={{
                   flex: 1,
-                  px: 3,
+                  px: { xs: 2, xl: 3 },
                   py: 2,
                   borderTop: "1px solid #e0e0e0",
                   borderRight: "1px solid #e0e0e0",
@@ -822,7 +826,7 @@ const Dashboard = (_props?: any) => {
                 >
                   CURRENT
                 </Typography>
-                <Typography variant="h6" sx={{ mt: 1, fontWeight: "medium" as const }}>
+                <Typography variant="h6" sx={{ mt: 1, fontWeight: "medium" as const, whiteSpace: "nowrap" as const, fontSize: { xs: "1rem", xl: "1.25rem" } }}>
                   {billsData.loading ? (
                     <CircularProgress size={20} />
                   ) : (
@@ -831,7 +835,7 @@ const Dashboard = (_props?: any) => {
                 </Typography>
               </Box>
               <Box
-                sx={{ flex: 1, px: 3, py: 2, borderTop: "1px solid #e0e0e0" }}
+                sx={{ flex: 1, px: { xs: 2, xl: 3 }, py: 2, borderTop: "1px solid #e0e0e0" }}
               >
                 <Typography
                   variant="caption"
@@ -845,7 +849,7 @@ const Dashboard = (_props?: any) => {
                 >
                   OVERDUE
                 </Typography>
-                <Typography variant="h6" sx={{ mt: 1, fontWeight: "medium" as const }}>
+                <Typography variant="h6" sx={{ mt: 1, fontWeight: "medium" as const, whiteSpace: "nowrap" as const, fontSize: { xs: "1rem", xl: "1.25rem" } }}>
                   {billsData.loading ? (
                     <CircularProgress size={20} />
                   ) : (
@@ -873,6 +877,8 @@ const Dashboard = (_props?: any) => {
                 justifyContent: "space-between" as const,
                 alignItems: "center" as const,
                 bgcolor: "#f9f9fb",
+                flexWrap: "wrap" as const, // buttons drop under the title on a narrow card
+                gap: 1,
               }}
             >
               <Typography
@@ -979,7 +985,8 @@ const Dashboard = (_props?: any) => {
         </Box>
 
         {/* Row 2: Charts - Using Flexbox */}
-        <Box sx={{ display: "flex" as const, flexDirection: { xs: "column", md: "row" }, gap: 3.2, width: { xs: "100%", md: "62.5%" }, mb: 2 }}>
+        {/* Same three columns as row 1, so the cards line up under it. */}
+        <Box sx={{ display: { xs: "flex", md: "grid" }, flexDirection: "column" as const, gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 3, width: "100%", mb: 2 }}>
           {/* Income and Expense Chart */}
           <Paper
             elevation={0}
@@ -998,11 +1005,13 @@ const Dashboard = (_props?: any) => {
                 alignItems: "center" as const,
                 borderBottom: "1px solid #e0e0e0",
                 bgcolor: "#f9f9fb",
+                flexWrap: "wrap" as const, // buttons drop under the title on a narrow card
+                gap: 1,
               }}
             >
               <Typography
                 variant="h6"
-                sx={{ fontSize: "16px", fontWeight: "medium" as const }}
+                sx={{ fontSize: "16px", fontWeight: "medium" as const, whiteSpace: "nowrap" as const }}
               >
                 Income and Expense
               </Typography>
@@ -1282,7 +1291,7 @@ const Dashboard = (_props?: any) => {
               border: "1px solid #e0e0e0",
               borderRadius: 3,
               overflow: "hidden" as const,
-              width: { xs: "100%", md: "500px" },
+              width: "100%",
             }}
           >
             <Box
@@ -1293,11 +1302,13 @@ const Dashboard = (_props?: any) => {
                 alignItems: "center" as const,
                 borderBottom: "1px solid #e0e0e0",
                 bgcolor: "#f9f9fb",
+                flexWrap: "wrap" as const, // buttons drop under the title on a narrow card
+                gap: 1,
               }}
             >
               <Typography
                 variant="h6"
-                sx={{ fontSize: "16px", fontWeight: "medium" as const }}
+                sx={{ fontSize: "16px", fontWeight: "medium" as const, whiteSpace: "nowrap" as const }}
               >
                 Top Expenses
               </Typography>

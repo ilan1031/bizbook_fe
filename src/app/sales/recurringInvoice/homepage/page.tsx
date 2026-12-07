@@ -656,6 +656,7 @@ const RecurringInvoicePage = (_props?: any) => {
               alt="Recurring Invoice Workflow"
               priority
               width={1200} // Adjust the width
+              style={{ maxWidth: "100%", height: "auto" }} // shrink with the page
               height={250} // Adjust the height accordingly
             />
           </Box>

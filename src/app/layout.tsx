@@ -34,10 +34,10 @@ export default function RootLayout({ children }: any) {
     return () => clearTimeout(timer); // Cleanup timer on unmount
   }, []);
   const [collapsed, setCollapsed] = useState<boolean>(false);
-  // Small laptops and landscape tablets (900-1199px wide): the sidebar starts
+  // Small laptops and landscape tablets (900-1399px wide, so 1280/1366 and 150% zoom on a 1920 screen): the sidebar starts
   // as the 60px icon strip so the page has room, and folds back after a page
-  // is picked. From 1200px up it stays as the user left it.
-  const midWidth = useMediaQuery(theme.breakpoints.between("md", "lg"), { noSsr: true });
+  // is picked. From 1400px up it stays as the user left it.
+  const midWidth = useMediaQuery(theme.breakpoints.between("md", 1400), { noSsr: true });
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (midWidth) setCollapsed(true);

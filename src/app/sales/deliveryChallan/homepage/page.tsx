@@ -584,6 +584,7 @@ const DeliveryChallanPage = (_props?: any) => {
               alt="Delivery Challan Workflow"
               priority
               width={1400} // Adjust the width
+              style={{ maxWidth: "100%", height: "auto" }} // shrink with the page
               height={450} // Adjust the height accordingly
             />
           </Box>

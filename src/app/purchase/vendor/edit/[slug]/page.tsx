@@ -512,7 +512,7 @@ const VendorForm = (_props?: any) => {
       </Toolbar>
       <Divider />
       <form onSubmit={formik.handleSubmit}>
-        <Container maxWidth="md" sx={{ mt: 2, px: 2, ml: 1 }}>
+        <Container maxWidth="md" sx={{ mt: 2, px: 2, ml: 1, width: "auto" /* 100% plus ml was 8px too wide */ }}>
           <Grid container spacing={2}>
             {/* Vendor Type */}
             {/* <Grid item xs={12}>
@@ -873,6 +873,8 @@ const VendorForm = (_props?: any) => {
                 value={tabValue}
                 onChange={handleTabChange}
                 aria-label="vendor details tabs"
+                variant="scrollable" // tabs past the edge scroll instead of being cut off
+                scrollButtons="auto"
                 TabIndicatorProps={{
                   style: {
                     height: "3px",
@@ -937,7 +939,7 @@ const VendorForm = (_props?: any) => {
 
             {/* Other Details Tab */}
             <TabPanel value={tabValue} index={0}>
-              <Grid sx={{ margin: -4 }}>
+              <Grid sx={{ my: -4, mx: -3 }}>{/* lines up with the fields above the tabs */}
                 <OtherDetailsVendor formik={formik} />
               </Grid>
             </TabPanel>
@@ -1028,7 +1030,7 @@ const VendorForm = (_props?: any) => {
                 {/* Input Box */}
                 <Box sx={{ mt: 2 }}>
                   <TextField
-                    sx={{ width: "700px" }}
+                    sx={{ width: "100%", maxWidth: 700 }}
                     variant="outlined"
                     size="small"
                     multiline

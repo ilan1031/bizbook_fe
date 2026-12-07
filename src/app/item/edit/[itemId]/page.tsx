@@ -587,7 +587,15 @@ const EditItemForm = (_props?: any) => {
                 <Grid
                   item
                   xs={12}
-                  sx={{ backgroundColor: "#fafafa", p: 0, borderRadius: 1 }}
+                  sx={{
+                    backgroundColor: "#fafafa",
+                    borderRadius: 1,
+                    // A card inset to line up with the title, not a band glued to the edge.
+                    ml: 3,
+                    p: "16px !important",
+                    flexBasis: "calc(100% - 24px) !important",
+                    maxWidth: "calc(100% - 24px) !important",
+                  }}
                 >
                   <Box sx={{display:"flex" as const,alignItems:"center" as const, pb:1,}}>
                   <Box
@@ -880,8 +888,8 @@ const EditItemForm = (_props?: any) => {
                           flexDirection: "column" as const,
                           alignItems: "center" as const,
                           justifyContent: "center" as const,
-                          height: "70%",
-                          width: "300px",
+                          width: "100%",
+                          maxWidth: 420,
                           minHeight: { xs: 150, md: 220 },
                         }}
                       >
@@ -1111,7 +1119,7 @@ const EditItemForm = (_props?: any) => {
                     {/* Purchase Information Section */}
                     <Grid item xs={12} md={5}>
                       <Box
-                        sx={{ display: "flex" as const, alignItems: "center" as const, mb: 2 }}
+                        sx={{ display: "flex" as const, alignItems: "center" as const, mb: 1 }}
                       >
                         <FormControlLabel
                           control={
@@ -1135,7 +1143,7 @@ const EditItemForm = (_props?: any) => {
                         />
                       </Box>
 
-                      <Box sx={{ ml: 3 }}>
+                      <Box>
                         <Box
                           sx={{
                             mb: 2,

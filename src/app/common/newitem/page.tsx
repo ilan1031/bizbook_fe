@@ -345,7 +345,7 @@ const NewItemForm = ({ onClose } = {} as any) => {
   }
 
   return (
-    <Box sx={{ maxWidth: "1300px", mx: "auto", }}>
+    <Box sx={{ maxWidth: "1300px", mx: "auto", px: { xs: 2, md: 3 } }}>
       <Box
         sx={{
           backgroundColor: "#fff",
@@ -388,7 +388,15 @@ const NewItemForm = ({ onClose } = {} as any) => {
                 <Grid
                   item
                   xs={12}
-                  sx={{ backgroundColor: "#fafafa", p: 0, borderRadius: 1 }}
+                  sx={{
+                    backgroundColor: "#fafafa",
+                    borderRadius: 1,
+                    // A card inset to line up with the title, not a band glued to the sidebar.
+                    ml: 3,
+                    p: "16px !important",
+                    flexBasis: "calc(100% - 24px) !important",
+                    maxWidth: "calc(100% - 24px) !important",
+                  }}
                 >
                   <Box sx={{display:"flex" as const,alignItems:"center" as const, pb:1,}}>
                   <Box
@@ -681,8 +689,8 @@ const NewItemForm = ({ onClose } = {} as any) => {
                           flexDirection: "column" as const,
                           alignItems: "center" as const,
                           justifyContent: "center" as const,
-                          height: "70%",
-                          width: "300px",
+                          width: "100%",
+                          maxWidth: 420,
                           minHeight: { xs: 150, md: 220 },
                         }}
                       >
@@ -910,7 +918,7 @@ const NewItemForm = ({ onClose } = {} as any) => {
                     {/* Purchase Information Section */}
                     <Grid item xs={12} md={5}>
                       <Box
-                        sx={{ display: "flex" as const, alignItems: "center" as const, mb: 2 }}
+                        sx={{ display: "flex" as const, alignItems: "center" as const, mb: 1 }}
                       >
                         <FormControlLabel
                           control={
@@ -934,7 +942,7 @@ const NewItemForm = ({ onClose } = {} as any) => {
                         />
                       </Box>
 
-                      <Box sx={{ ml: 3 }}>
+                      <Box>
                         <Box
                           sx={{
                             mb: 2,
