@@ -50,7 +50,7 @@ const CrmHomePage = () => {
       <Typography variant="h6" sx={{ mb: 2 }}>
         CRM Overview
       </Typography>
-      <Grid container spacing={2}>
+      <Grid container spacing: {2} spacing={2}>
         <Grid item xs={12} sm={4}>
           <Paper sx={{ p: 3, cursor: "pointer" }} onClick={() => router.push("/crm/leads")}>
             <Typography variant="overline" color="text.secondary">
