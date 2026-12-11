@@ -36,7 +36,7 @@ const timelineLabel = (item: TimelineItem) => {
 
 const LeadDetailPage = () => {
   const router = useRouter();
-  const params = useParams<{ slug: string }>();
+  const slug = useParams<{ slug: string }>()?.slug;
   const { showMessage } = useSnackbar();
   const [lead, setLead] = useState<Lead | null>(null);
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
@@ -45,13 +45,13 @@ const LeadDetailPage = () => {
   const [posting, setPosting] = useState(false);
   const [converting, setConverting] = useState(false);
 
-  const load = async () => {
+  const load = async (leadSlug: string) => {
     setLoading(true);
     try {
       const org = currentOrgId();
       const [leadRes, timelineRes] = await Promise.all([
-        leadApi.get(org, params.slug),
-        crmActivityApi.timeline(org, "lead", params.slug),
+        leadApi.get(org, leadSlug),
+        crmActivityApi.timeline(org, "lead", leadSlug),
       ]);
       if (leadRes.status && leadRes.data) setLead(leadRes.data);
       setTimeline(timelineRes.data || []);
@@ -63,18 +63,21 @@ const LeadDetailPage = () => {
   };
 
   useEffect(() => {
-    load();
+    if (!slug) return;
+    load(slug);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.slug]);
+  }, [slug]);
+
+  if (!slug) return <DotLoader />;
 
   const handleAddNote = async () => {
     if (!note.trim()) return;
     setPosting(true);
     try {
       const org = currentOrgId();
-      await crmActivityApi.create(org, { entity_type: "lead", entity_id: params.slug, type: "note", body: note.trim() });
+      await crmActivityApi.create(org, { entity_type: "lead", entity_id: slug, type: "note", body: note.trim() });
       setNote("");
-      load();
+      load(slug);
     } catch (error) {
       showMessage(errorText(error, "Could not add note."), "error");
     } finally {
@@ -86,7 +89,7 @@ const LeadDetailPage = () => {
     setConverting(true);
     try {
       const org = currentOrgId();
-      const res = await leadApi.convert(org, params.slug);
+      const res = await leadApi.convert(org, slug);
       if (res.status && res.data) {
         showMessage("Converted to deal.", "success");
         router.push(`/crm/deals/${res.data.deal_id}`);

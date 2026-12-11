@@ -24,7 +24,7 @@ const timelineLabel = (item: TimelineItem) => {
 };
 
 const DealDetailPage = () => {
-  const params = useParams<{ slug: string }>();
+  const slug = useParams<{ slug: string }>()?.slug;
   const { showMessage } = useSnackbar();
   const [deal, setDeal] = useState<Deal | null>(null);
   const [stages, setStages] = useState<PipelineStage[]>([]);
@@ -33,14 +33,14 @@ const DealDetailPage = () => {
   const [note, setNote] = useState("");
   const [posting, setPosting] = useState(false);
 
-  const load = async () => {
+  const load = async (dealSlug: string) => {
     setLoading(true);
     try {
       const org = currentOrgId();
       const [dealRes, stageRes, timelineRes] = await Promise.all([
-        dealApi.get(org, params.slug),
+        dealApi.get(org, dealSlug),
         pipelineStageApi.list(org),
-        crmActivityApi.timeline(org, "deal", params.slug),
+        crmActivityApi.timeline(org, "deal", dealSlug),
       ]);
       if (dealRes.status && dealRes.data) setDeal(dealRes.data);
       setStages(stageRes.data || []);
@@ -53,9 +53,12 @@ const DealDetailPage = () => {
   };
 
   useEffect(() => {
-    load();
+    if (!slug) return;
+    load(slug);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.slug]);
+  }, [slug]);
+
+  if (!slug) return <DotLoader />;
 
   const handleStageChange = async (stageId: string) => {
     if (!deal) return;
@@ -63,7 +66,7 @@ const DealDetailPage = () => {
       const org = currentOrgId();
       const res = await dealApi.updateStage(org, deal.deal_id, stageId);
       if (res.status && res.data) setDeal(res.data);
-      load();
+      load(slug);
     } catch (error) {
       showMessage(errorText(error, "Could not update stage."), "error");
     }
@@ -76,7 +79,7 @@ const DealDetailPage = () => {
       const org = currentOrgId();
       await crmActivityApi.create(org, { entity_type: "deal", entity_id: deal.deal_id, type: "note", body: note.trim() });
       setNote("");
-      load();
+      load(slug);
     } catch (error) {
       showMessage(errorText(error, "Could not add note."), "error");
     } finally {

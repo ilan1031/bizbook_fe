@@ -9,17 +9,18 @@ import DotLoader from "../../../../../components/DotLoader";
 
 const EditLeadPage = () => {
   const router = useRouter();
-  const params = useParams<{ slug: string }>();
+  const slug = useParams<{ slug: string }>()?.slug;
   const { showMessage } = useSnackbar();
   const [lead, setLead] = useState<Lead | null>(null);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    if (!slug) return;
     const load = async () => {
       try {
         const org = currentOrgId();
-        const res = await leadApi.get(org, params.slug);
+        const res = await leadApi.get(org, slug);
         if (res.status && res.data) setLead(res.data);
         else showMessage(res.message || "Lead not found.", "error");
       } catch (error) {
@@ -29,19 +30,21 @@ const EditLeadPage = () => {
       }
     };
     load();
-  }, [params.slug]);
+  }, [slug]);
+
+  if (!slug) return <DotLoader />;
 
   const handleSubmit = async (values: LeadFormValues) => {
     setIsSubmitting(true);
     try {
       const org = currentOrgId();
-      const res = await leadApi.update(org, params.slug, {
+      const res = await leadApi.update(org, slug, {
         ...values,
         tags: values.tags ? values.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
       } as any);
       if (res.status) {
         showMessage("Lead updated.", "success");
-        router.push(`/crm/leads/${params.slug}`);
+        router.push(`/crm/leads/${slug}`);
       } else {
         showMessage(res.message || "Could not update lead.", "error");
       }
@@ -72,7 +75,7 @@ const EditLeadPage = () => {
           notes: lead.notes || "",
         }}
         onSubmit={handleSubmit}
-        onCancel={() => router.push(`/crm/leads/${params.slug}`)}
+        onCancel={() => router.push(`/crm/leads/${slug}`)}
       />
     </Box>
   );
