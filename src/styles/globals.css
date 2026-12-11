@@ -8,6 +8,48 @@ body {
   font-size: 14px !important;
 }
 
+.landing-scroll-container {
+  scroll-behavior: smooth;
+}
+
+.landing-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #187c19;
+  background: #e9ecea;
+  font: 500 14px/1.5 "Inter", "Source Sans Pro", Helvetica, Arial, sans-serif;
+}
+
+.landing-loading__spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(24, 124, 25, 0.16);
+  border-top-color: #187c19;
+  border-right-color: #9ac757;
+  border-radius: 50%;
+  animation: landing-loading-spin 0.8s linear infinite;
+}
+
+@keyframes landing-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-scroll-container {
+    scroll-behavior: auto;
+  }
+
+  .landing-loading__spinner {
+    animation: none;
+  }
+}
+
 th {
   font-weight: 600 !important;
   background: #f9f9fb !important;

@@ -44,10 +44,16 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import KeyboardIcon from "@mui/icons-material/Keyboard";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
 import GroupAddOutlinedIcon from "@mui/icons-material/GroupAddOutlined";
+import ContactPhoneOutlinedIcon from "@mui/icons-material/ContactPhoneOutlined";
 import { usePermissions } from "../services/PermissionProvider";
 
 // Pages under each expandable section of the menu.
 const SUBMENU_ITEMS = {
+  crm: [
+    { path: "/crm/leads", label: "Leads" },
+    { path: "/crm/deals", label: "Deals" },
+    { path: "/crm/knowledge-base", label: "Knowledge Base" },
+  ],
   sales: [
     { path: "/sales/customer", label: "Customers" },
     { path: "/sales/quotes", label: "Quotes" },
@@ -376,6 +382,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
 
   // Define parent-child relationships for routes
   const routeRelationships = {
+    "/crm": ["/crm/leads", "/crm/deals", "/crm/knowledge-base"],
     "/sales": [
       "/sales/customer",
       "/sales/quotes",
@@ -541,6 +548,8 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
       "/sales/creditNotes": "/sales/creditNotes/new",
       "/purchase/vendorcredits": "/purchase/vendorcredits/new",
       "/inventory/adjustments": "/inventory/adjustments/new",
+      "/crm/leads": "/crm/leads/create",
+      "/crm/deals": "/crm/deals/create",
     };
 
     if (creationPaths[path]) {
@@ -637,6 +646,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
     const isParentOfActive = isParentOfActiveSubitem(path);
     const isHovered = hoveredItem === path;
     const isExpandable = [
+      "/crm",
       "/sales",
       "/purchase",
       "/time",
@@ -976,6 +986,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
           sx={{ display: "flex" as const, flexDirection: "column" as const, gap: "10px", p: 0 }}
         >
           {renderMenuItem("/home", "Home", HomeOutlinedIcon)}
+          {renderMenuItem("/crm", "CRM", ContactPhoneOutlinedIcon)}
           {renderMenuItem("/items/itemtable", "Items", Inventory2OutlinedIcon)}
           {renderMenuItem("/inventory", "Inventory", WarehouseOutlinedIcon)}
           {renderMenuItem("/sales", "Sales", ShoppingCartOutlinedIcon)}

@@ -23,7 +23,8 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  // A production build run against a local http API (testing, demos) must not upgrade it to https.
+  ...(isDev || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(apiOrigin) ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const securityHeaders = [

@@ -57,8 +57,11 @@ export default function RootLayout({ children }: any) {
   // Define paths where Sidebar, Navbar, and Footer should be hidden
   // The customer portal (/portal/...) has its own layout and sign-in.
   const isPortal = pathname.startsWith("/portal");
+  // The public landing page ("/") has its own header and footer.
+  const isLanding = pathname === "/";
   const hideLayout =
     isPortal ||
+    isLanding ||
     ["/organisation", "/organisation/organisationsetuppage", "/organisation/login", "/organization-list", "/team/accept-invite"].includes(pathname) ||
     pathname.startsWith("/legal/");
   // How far the content area starts from the left edge of the window (0 below
@@ -117,6 +120,7 @@ export default function RootLayout({ children }: any) {
           )}
 
           <Box
+            className={isLanding ? "landing-scroll-container" : undefined}
             sx={{
               flexGrow: 1,
               transition: "margin-left 0.3s ease",
@@ -130,7 +134,7 @@ export default function RootLayout({ children }: any) {
               <FieldGuard />
               <ViewAsBanner />
               {isPortal ? children : <AuthGuard>{children}</AuthGuard>}
-              {!pathname.startsWith("/legal/") && <PoweredBy />}
+              {!pathname.startsWith("/legal/") && !isLanding && <PoweredBy />}
             </SnackbarProvider>
           </Box>
         </Box>
