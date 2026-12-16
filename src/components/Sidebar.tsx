@@ -505,14 +505,20 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
     return false;
   };
 
-  // Check if a submenu item is active
+  // Check if a submenu item is active. Only the closest entry counts: Stock
+  // Summary is "/inventory", which is also the start of every other inventory page.
+  const under = (route) => pathname === route || pathname.startsWith(route + "/");
   const isSubmenuActive = (route) =>
-    pathname === route || pathname.startsWith(route + "/");
+    under(route) &&
+    !Object.values(SUBMENU_ITEMS)
+      .flat()
+      .some((item) => item.path.length > route.length && under(item.path));
 
   // Check if parent should be highlighted because a child is active
   const isParentOfActiveSubitem = (route) => {
-    // Direct route match should not trigger parent styling
-    if (pathname === route) return false;
+    // A section's own page doesn't count, unless it is also one of its entries
+    // (Stock Summary is "/inventory").
+    if (pathname === route && !routeRelationships[route]?.includes(route)) return false;
 
     // Check if any child routes are active
     return (
