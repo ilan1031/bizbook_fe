@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { leadApi, dealApi, pipelineStageApi, currentOrgId, errorText, PipelineStage } from "../../services/crmApi";
 import { useSnackbar } from "../../components/SnackbarProvider";
 import DotLoader from "../../components/DotLoader";
+import { usePermissions } from "../../services/PermissionProvider";
 
 const CrmHomePage = () => {
   const router = useRouter();
@@ -15,14 +16,17 @@ const CrmHomePage = () => {
   const [openDealValue, setOpenDealValue] = useState(0);
   const [stages, setStages] = useState<PipelineStage[]>([]);
   const [stageCounts, setStageCounts] = useState<Record<string, number>>({});
+  const perms = usePermissions();
+  const canDeals = Boolean(perms?.can("deals", "view"));
 
   useEffect(() => {
     const load = async () => {
       try {
         const org = currentOrgId();
+        // Someone may have leads but not deals: each part loads only if allowed.
         const [leadsRes, dealsRes, stagesRes] = await Promise.all([
           leadApi.list(org, { limit: 1 }),
-          dealApi.list(org, { status: "open", limit: 500 }),
+          canDeals ? dealApi.list(org, { status: "open", limit: 500 }) : Promise.resolve({ data: [] as never[] }),
           pipelineStageApi.list(org),
         ]);
         setLeadCount(leadsRes.total || 0);
@@ -59,6 +63,8 @@ const CrmHomePage = () => {
             <Typography variant="h4">{leadCount}</Typography>
           </Paper>
         </Grid>
+        {canDeals && (
+          <>
         <Grid item xs={12} sm={4}>
           <Paper sx={{ p: 3, cursor: "pointer" }} onClick={() => router.push("/crm/deals")}>
             <Typography variant="overline" color="text.secondary">
@@ -72,11 +78,15 @@ const CrmHomePage = () => {
             <Typography variant="overline" color="text.secondary">
               Open Pipeline Value
             </Typography>
-            <Typography variant="h4">{openDealValue.toLocaleString()}</Typography>
+            <Typography variant="h4">₹{openDealValue.toLocaleString("en-IN")}</Typography>
           </Paper>
         </Grid>
+          </>
+        )}
       </Grid>
 
+      {canDeals && (
+        <>
       <Typography variant="subtitle1" sx={{ mt: 4, mb: 1 }}>
         Pipeline by Stage
       </Typography>
@@ -93,16 +103,18 @@ const CrmHomePage = () => {
         ))}
       </Grid>
 
+        </>
+      )}
+
       <Box sx={{ mt: 4, display: "flex", gap: 2 }}>
         <Button variant="contained" sx={{ bgcolor: "primary.main !important" }} onClick={() => router.push("/crm/leads/create")}>
           New Lead
         </Button>
-        <Button variant="outlined" onClick={() => router.push("/crm/deals/create")}>
-          New Deal
-        </Button>
-        <Button variant="outlined" onClick={() => router.push("/crm/knowledge-base")}>
-          Knowledge Base
-        </Button>
+        {canDeals && (
+          <Button variant="outlined" onClick={() => router.push("/crm/deals/create")}>
+            New Deal
+          </Button>
+        )}
       </Box>
     </Box>
   );

@@ -13,6 +13,7 @@ import FieldGuard from "../components/FieldGuard";
 import ViewAsBanner from "../components/ViewAsBanner";
 import { styled } from "@mui/material/styles";
 import AuthGuard from "../services/AuthGuard";
+import ServerActivity from "../components/ServerActivity";
 import { PermissionProvider } from "../services/PermissionProvider";
 import { AppTourProvider } from "../services/AppTour";
 import RbacButtonGuard from "../services/RbacButtonGuard";
@@ -133,6 +134,7 @@ export default function RootLayout({ children }: any) {
             <SnackbarProvider>
               <FieldGuard />
               <ViewAsBanner />
+              <ServerActivity />
               {isPortal ? children : <AuthGuard>{children}</AuthGuard>}
               {!pathname.startsWith("/legal/") && !isLanding && <PoweredBy />}
             </SnackbarProvider>

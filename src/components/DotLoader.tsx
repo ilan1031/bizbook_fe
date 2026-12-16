@@ -1,15 +1,7 @@
 import React from "react";
+import BrandLoader from "./BrandLoader";
 
-const DotLoader = (_props?: any) => {
-  return (
-    <div className="dot-loader-container">
-      <div className="load-circle load-circle1"></div>
-      <div className="load-circle load-circle2"></div>
-      <div className="load-circle load-circle3"></div>
-      <div className="load-circle load-circle4"></div>
-      <div className="load-circle load-circle5"></div>
-    </div>
-  );
-};
+// Kept as the name the screens already import; it draws the app's loader.
+const DotLoader = (_props?: any) => <BrandLoader />;
 
 export default DotLoader;

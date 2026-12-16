@@ -1,4 +1,5 @@
 "use client";
+import BrandLoader from "../components/BrandLoader";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Box, Button, Typography } from "@mui/material";
@@ -98,7 +99,7 @@ export default function AuthGuard({ children }: any) {
 
   if (!hasToken) {
     if (isPublic) return children;
-    if (!mounted) return <Box />;
+    if (!mounted) return <BrandLoader fullHeight />;
     // Signed out (or never signed in): say why, and offer the sign-in page
     // while the redirect to it runs.
     const reason = signOutReason();
@@ -138,7 +139,7 @@ export default function AuthGuard({ children }: any) {
       />
     );
   }
-  if (stale || perms.loading || !perms.me) return <Box />;
+  if (stale || perms.loading || !perms.me) return <BrandLoader fullHeight label="Loading your workspace…" />;
 
   if (!perms.isSuperadmin && !perms.hasAnyPage && !pathname.startsWith("/organisation")) {
     return (

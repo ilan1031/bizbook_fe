@@ -1,5 +1,6 @@
 import axios, { AxiosInstance } from "axios";
 import config from "./config";
+import { requestStarted, requestFinished } from "./pending";
 
 const SESSION_ENDING_CODES = ["ACCOUNT_INACTIVE", "ACCOUNT_PENDING", "IP_NOT_ALLOWED", "MEMBER_DISABLED"];
 
@@ -79,14 +80,19 @@ const createAxiosInstance = (baseURL: string, contentType = "application/json"):
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    requestStarted();
     return config;
   });
 
   // The server ends a session when the account is deactivated, the device's
   // IP is removed, or the token expires. Sign out and explain why.
   instance.interceptors.response.use(
-    (response) => response,
+    (response) => {
+      requestFinished();
+      return response;
+    },
     (error) => {
+      requestFinished();
       const status: number | undefined = error.response?.status;
       const data: any = error.response?.data || {};
       const sessionEnded = isSessionEndingResponse(status, data);

@@ -52,7 +52,6 @@ const SUBMENU_ITEMS = {
   crm: [
     { path: "/crm/leads", label: "Leads" },
     { path: "/crm/deals", label: "Deals" },
-    { path: "/crm/knowledge-base", label: "Knowledge Base" },
   ],
   sales: [
     { path: "/sales/customer", label: "Customers" },
@@ -382,7 +381,7 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
 
   // Define parent-child relationships for routes
   const routeRelationships = {
-    "/crm": ["/crm/leads", "/crm/deals", "/crm/knowledge-base"],
+    "/crm": ["/crm/leads", "/crm/deals"],
     "/sales": [
       "/sales/customer",
       "/sales/quotes",
