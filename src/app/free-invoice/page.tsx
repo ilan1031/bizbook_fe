@@ -6,6 +6,7 @@ import {
 } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import AddIcon from "@mui/icons-material/Add";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import { validate } from "../../utils/fieldRules";
@@ -473,13 +474,61 @@ export default function FreeInvoicePage() {
       </Box>
 
       {/* Hero */}
-      <Box sx={{ bgcolor: GREEN, color: "#fff", textAlign: "center", px: 2, pt: { xs: 4, md: 6 }, pb: { xs: 5, md: 7 } }}>
-        <Typography component="h1" sx={{ fontSize: { xs: 26, md: 40 }, fontWeight: 700, lineHeight: 1.2, maxWidth: 780, mx: "auto" }}>Free Invoice Generator: create GST invoices online</Typography>
-        <Typography sx={{ fontSize: { xs: 14, md: 17 }, opacity: 0.95, maxWidth: 640, mx: "auto", mt: 1.5 }}>
-          Add your details, pick a template and download a professional PDF invoice. CGST, SGST and IGST are worked out for you, and the amount is written in words.
-        </Typography>
-        <Button variant="contained" sx={{ mt: 3, bgcolor: "#fff", color: GREEN, fontWeight: 700, "&:hover": { bgcolor: "#EAF4EA" } }} onClick={() => formTop.current?.scrollIntoView({ behavior: "smooth" })}>Create free invoice ↓</Button>
-        <Typography sx={{ fontSize: 13, opacity: 0.9, mt: 1.5 }}>3 free invoices with a free account · No card needed · Made by Abielan Tech</Typography>
+      <Box sx={{ position: "relative", overflow: "hidden", color: "#fff", background: "linear-gradient(135deg, #0C4A0E 0%, #187C19 55%, #3FA34D 100%)", px: { xs: 2, md: 4 }, pt: { xs: 4, md: 7 }, pb: { xs: 9, md: 12 } }}>
+        {/* soft shapes and a dotted pattern */}
+        <Box aria-hidden sx={{ position: "absolute", width: 420, height: 420, borderRadius: "50%", right: -120, top: -160, background: "radial-gradient(circle, rgba(255,255,255,.18), rgba(255,255,255,0) 70%)" }} />
+        <Box aria-hidden sx={{ position: "absolute", width: 360, height: 360, borderRadius: "50%", left: -140, bottom: -180, background: "radial-gradient(circle, rgba(196,237,83,.25), rgba(196,237,83,0) 70%)" }} />
+        <Box aria-hidden sx={{ position: "absolute", inset: 0, opacity: 0.12, backgroundImage: "radial-gradient(#fff 1px, transparent 1.5px)", backgroundSize: "22px 22px" }} />
+
+        <Box sx={{ position: "relative", maxWidth: 1120, mx: "auto", display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.1fr 0.9fr" }, gap: { xs: 4, md: 6 }, alignItems: "center" }}>
+          <Box sx={{ textAlign: { xs: "center", md: "left" } }}>
+            <Chip label="100% free · no card needed" size="small" sx={{ bgcolor: "rgba(255,255,255,.18)", color: "#fff", fontWeight: 600, mb: 2 }} />
+            <Typography component="h1" sx={{ fontSize: { xs: 30, md: 46 }, fontWeight: 800, lineHeight: 1.12 }}>
+              Create GST invoices <Box component="span" sx={{ color: "#C4ED53" }}>online, free</Box>
+            </Typography>
+            <Typography sx={{ fontSize: { xs: 15, md: 18 }, opacity: 0.95, maxWidth: 560, mt: 2, mx: { xs: "auto", md: 0 } }}>
+              Add your details, pick a template and download a professional PDF. CGST, SGST and IGST are worked out for you and the amount is written in words.
+            </Typography>
+            <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", justifyContent: { xs: "center", md: "flex-start" }, mt: 2.5 }}>
+              {["GST ready", "Amount in words", "3 templates", "PDF in seconds"].map((f) => (
+                <Box key={f} sx={{ display: "flex", alignItems: "center", gap: 0.5, bgcolor: "rgba(255,255,255,.14)", border: "1px solid rgba(255,255,255,.25)", borderRadius: 99, px: 1.5, py: 0.5, fontSize: 13, fontWeight: 600 }}>
+                  <CheckCircleOutlineIcon sx={{ fontSize: 16, color: "#C4ED53" }} /> {f}
+                </Box>
+              ))}
+            </Box>
+            <Button variant="contained" size="large" sx={{ mt: 3.5, bgcolor: "#C4ED53", color: "#0C3D0E", fontWeight: 800, px: 4, boxShadow: "0 6px 18px rgba(0,0,0,.25)", "&:hover": { bgcolor: "#D5F57E" } }} onClick={() => formTop.current?.scrollIntoView({ behavior: "smooth" })}>Create free invoice ↓</Button>
+            <Typography sx={{ fontSize: 13, opacity: 0.85, mt: 1.5 }}>3 free invoices with a free account · Made by Abielan Tech</Typography>
+          </Box>
+
+          {/* a small invoice drawn in CSS */}
+          <Box aria-hidden sx={{ position: "relative", display: { xs: "none", md: "block" }, height: 360 }}>
+            <Box sx={{ position: "absolute", right: 20, top: 0, width: 300, bgcolor: "#fff", color: "#1E293B", borderRadius: 2, p: 2.5, transform: "rotate(3deg)", boxShadow: "0 24px 50px rgba(0,0,0,.35)" }}>
+              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+                <Typography sx={{ fontWeight: 800, color: GREEN, letterSpacing: 1 }}>INVOICE</Typography>
+                <Typography sx={{ fontSize: 11, color: "#777" }}>INV-0001</Typography>
+              </Box>
+              <Box sx={{ height: 3, bgcolor: GREEN, mb: 1.5 }} />
+              <Box sx={{ display: "flex", gap: 1, mb: 1.5 }}>
+                {[0, 1].map((i) => <Box key={i} sx={{ flex: 1, bgcolor: "#F3F8F3", borderRadius: 1, p: 1 }}><Box sx={{ height: 5, width: "50%", bgcolor: GREEN, opacity: 0.6, mb: 0.75, borderRadius: 1 }} /><Box sx={{ height: 5, bgcolor: "#D7DED7", mb: 0.5, borderRadius: 1 }} /><Box sx={{ height: 5, width: "70%", bgcolor: "#D7DED7", borderRadius: 1 }} /></Box>)}
+              </Box>
+              {[["Website design", "₹25,000"], ["Hosting (1 yr)", "₹4,000"]].map((r) => (
+                <Box key={r[0]} sx={{ display: "flex", justifyContent: "space-between", fontSize: 12, py: 0.75, borderBottom: "1px solid #EEE" }}><span>{r[0]}</span><b>{r[1]}</b></Box>
+              ))}
+              <Box sx={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "#666", mt: 1 }}><span>CGST + SGST (18%)</span><span>₹5,220</span></Box>
+              <Box sx={{ display: "flex", justifyContent: "space-between", bgcolor: GREEN, color: "#fff", borderRadius: 1, px: 1.25, py: 0.9, mt: 1, fontWeight: 800 }}><span>Total</span><span>₹34,220</span></Box>
+            </Box>
+            <Box sx={{ position: "absolute", left: 0, bottom: 36, bgcolor: "#fff", color: "#1E293B", borderRadius: 2, px: 2, py: 1.25, display: "flex", alignItems: "center", gap: 1.25, transform: "rotate(-4deg)", boxShadow: "0 14px 30px rgba(0,0,0,.3)" }}>
+              <CheckCircleOutlineIcon sx={{ color: GREEN }} />
+              <Box><Typography sx={{ fontSize: 11, color: "#777", lineHeight: 1.1 }}>PDF ready</Typography><Typography sx={{ fontSize: 14, fontWeight: 800, lineHeight: 1.2 }}>Invoice-0001.pdf</Typography></Box>
+            </Box>
+            <Box sx={{ position: "absolute", right: 0, bottom: 0, bgcolor: "#C4ED53", color: "#0C3D0E", borderRadius: 99, px: 2, py: 0.75, fontWeight: 800, fontSize: 13, transform: "rotate(-2deg)", boxShadow: "0 8px 20px rgba(0,0,0,.25)" }}>Thirty-Four Thousand Two Hundred Twenty Only</Box>
+          </Box>
+        </Box>
+
+        {/* curved edge into the white page */}
+        <Box component="svg" aria-hidden viewBox="0 0 1440 80" preserveAspectRatio="none" sx={{ position: "absolute", left: 0, bottom: -1, width: "100%", height: { xs: 34, md: 64 }, display: "block" }}>
+          <path d="M0,40 C240,90 480,0 720,30 C960,60 1200,90 1440,35 L1440,80 L0,80 Z" fill="#ffffff" />
+        </Box>
       </Box>
 
       <Box ref={formTop} sx={{ maxWidth: 1120, mx: "auto", px: { xs: 1.5, md: 3 }, py: { xs: 3, md: 4 }, scrollMarginTop: 70 }}>
