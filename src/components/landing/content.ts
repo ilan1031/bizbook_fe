@@ -10,6 +10,7 @@ export const NAV_LINKS = [
   { label: "Features", href: "#features" },
   { label: "How it works", href: "#how-it-works" },
   { label: "For teams", href: "#teams" },
+  { label: "Free invoice generator", href: "/free-invoice" },
 ];
 
 export type IconName =
@@ -141,6 +142,7 @@ export const FOOTER_COLUMNS = [
       { label: "Features", href: "#features" },
       { label: "How it works", href: "#how-it-works" },
       { label: "For teams", href: "#teams" },
+      { label: "Free invoice generator", href: "/free-invoice" },
     ],
   },
   {

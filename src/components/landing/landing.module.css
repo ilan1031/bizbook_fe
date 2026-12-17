@@ -696,17 +696,46 @@
   padding: 80px;
 }
 /* The template stacks the cards as you scroll: each sticks under the nav and
-   the next one slides up over it (offsets 120 / 140 / 120px). A card is 642px
-   tall, so this only happens on windows tall enough to show a whole card; on a
-   short laptop screen the cards simply follow each other and nothing is cut off. */
-@media (min-width: 1201px) and (min-height: 800px) {
+   the next one slides up over it (offsets 120 / 140 / 120px). The card height
+   follows the window (never taller than it), so the stacking works on short laptop
+   screens too and nothing is cut off. */
+@media (min-width: 1201px) {
   .steps .step {
     position: sticky;
     top: 120px;
-    min-height: 642px; /* the template's card height */
+    min-height: min(642px, calc(100svh - 150px)); /* the template's card height, when it fits */
   }
   .steps .step:nth-child(2) {
     top: 140px;
+  }
+}
+/* Short windows (small laptops, 125-150% zoom): tighter card, smaller picture. */
+@media (min-width: 1201px) and (max-height: 820px) {
+  .steps .step {
+    top: 104px;
+    padding: 32px 56px;
+    gap: 56px;
+    min-height: 0;
+  }
+  .steps .step:nth-child(2) {
+    top: 120px;
+  }
+  .steps .step .stepArt {
+    aspect-ratio: auto;
+    height: clamp(200px, calc(100svh - 104px - 64px - 56px), 440px);
+  }
+  .steps .step .stepNum {
+    margin-bottom: 12px;
+  }
+  .steps .step .stepBtn {
+    margin-top: 20px;
+  }
+  .steps .step .checks {
+    margin-top: 12px !important;
+    gap: 6px;
+  }
+  .steps .step .stepText .body {
+    margin-top: 10px;
   }
 }
 .step + .step {

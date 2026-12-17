@@ -76,7 +76,7 @@ function Nav() {
         <ul className={s.navLinks}>
           {NAV_LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href}>{l.label}</a>
+              {l.href.startsWith("/") ? <Link href={l.href}>{l.label}</Link> : <a href={l.href}>{l.label}</a>}
             </li>
           ))}
         </ul>
@@ -98,11 +98,17 @@ function Nav() {
       </nav>
       {open && (
         <div className={s.mobileMenu}>
-          {NAV_LINKS.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)}>
-              {l.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((l) =>
+            l.href.startsWith("/") ? (
+              <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
+                {l.label}
+              </Link>
+            ) : (
+              <a key={l.href} href={l.href} onClick={() => setOpen(false)}>
+                {l.label}
+              </a>
+            ),
+          )}
           <Btn href={SIGN_IN} className={cx(s.btnWhite)}>Sign in</Btn>
           <Btn href={SIGN_UP} className={cx(s.btnDark)}>Create account</Btn>
         </div>
