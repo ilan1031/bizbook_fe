@@ -1,11 +1,13 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, Link as MuiLink,
-  MenuItem, Paper, Snackbar, Switch, TextField, Typography,
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, InputAdornment, Link as MuiLink,
+  MenuItem, Skeleton, Snackbar, TextField, Typography,
 } from "@mui/material";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import AddIcon from "@mui/icons-material/Add";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import { validate } from "../../utils/fieldRules";
 import {
   ApiFailure, Usage, freeCreateInvoice, freeExport, freeMarkDownload, freeMe, freeUpdateInvoice, getFreeToken, mainTokenIsValid, setFreeToken,
@@ -20,6 +22,8 @@ const DRAFT_KEY = "free_invoice_draft_v1";
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "";
 const MAX_LOGO = 150 * 1024;
 const MAX_SIGNATURE = 100 * 1024;
+const GREEN = "#187C19";
+const SOFT = "#F3F8F3";
 
 type Mode = "loading" | "visitor" | "free" | "main";
 type Action = "preview" | "download";
@@ -42,33 +46,71 @@ const readImage = (file: File, maxBytes: number): Promise<string> =>
     r.readAsDataURL(file);
   });
 
-const Section = ({ n, title, children, hint }: { n: number; title: string; children: React.ReactNode; hint?: string }) => (
-  <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: 2, mb: 2 }}>
-    <Typography component="h2" sx={{ fontSize: 16, fontWeight: 700, mb: hint ? 0.25 : 1.5 }}>{n} · {title}</Typography>
-    {hint && <Typography sx={{ fontSize: 12, color: "text.secondary", mb: 1.5 }}>{hint}</Typography>}
-    {children}
-  </Paper>
+// A text link that adds an optional field, as on the reference page ("+ Add Email").
+const AddLink = ({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
+  <Button size="small" startIcon={<AddIcon fontSize="small" />} onClick={onClick} disabled={disabled} sx={{ textTransform: "none", fontWeight: 600, minWidth: 0, px: 0.5 }}>{children}</Button>
+);
+// A dashed wide button ("Add Notes", "Add New Line").
+const DashedButton = ({ children, onClick, disabled, icon = true }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; icon?: boolean }) => (
+  <Button fullWidth onClick={onClick} disabled={disabled} startIcon={icon ? <AddIcon fontSize="small" /> : undefined}
+    sx={{ border: "1px dashed #B7C7B7", color: "#333", textTransform: "none", fontWeight: 600, bgcolor: "#fff", py: 1, "&:hover": { bgcolor: SOFT } }}>{children}</Button>
 );
 
+// Template and colour choice, used on both steps.
+function DesignPicker({ inv, set }: { inv: Invoice; set: <K extends keyof Invoice>(k: K, v: Invoice[K]) => void }) {
+  return (
+    <Box>
+      <Typography sx={{ fontWeight: 700, fontSize: 14, mb: 1 }}>Template</Typography>
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 150px))", gap: 1.25, mb: 2 }}>
+        {(["classic", "modern", "minimal"] as const).map((k) => {
+          const on = inv.template === k;
+          return (
+            <Box key={k} component="button" type="button" onClick={() => set("template", k)} aria-pressed={on}
+              sx={{ border: on ? `2px solid ${GREEN}` : "1px solid #CFD8CF", borderRadius: 1.5, bgcolor: "#fff", p: 0.75, cursor: "pointer", textAlign: "center" }}>
+              <Box sx={{ height: 72, borderRadius: 0.5, border: "1px solid #E4E4E4", overflow: "hidden", mb: 0.5, bgcolor: "#fff", position: "relative" }}>
+                {k === "modern" && <Box sx={{ position: "absolute", left: 0, right: 0, top: 0, height: 18, bgcolor: inv.color }} />}
+                <Box sx={{ position: "absolute", left: 8, top: k === "modern" ? 5 : 8, width: "38%", height: 6, borderRadius: 1, bgcolor: k === "modern" ? "#fff" : inv.color }} />
+                {k !== "modern" && <Box sx={{ position: "absolute", left: 8, right: 8, top: 20, height: k === "classic" ? 3 : 1, bgcolor: k === "classic" ? inv.color : "#999" }} />}
+                {[30, 40, 50].map((y) => <Box key={y} sx={{ position: "absolute", left: 8, right: 8, top: y, height: 3, bgcolor: "#E3E3E3" }} />)}
+                <Box sx={{ position: "absolute", right: 8, bottom: 6, width: "34%", height: 8, bgcolor: k === "minimal" ? "transparent" : inv.color, borderTop: k === "minimal" ? `2px solid ${inv.color}` : "none" }} />
+              </Box>
+              <Typography sx={{ fontSize: 12, fontWeight: on ? 700 : 500, textTransform: "capitalize" }}>{k}</Typography>
+            </Box>
+          );
+        })}
+      </Box>
+      <Typography sx={{ fontWeight: 700, fontSize: 14, mb: 1 }}>Colour</Typography>
+      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+        {COLORS.map((c) => (
+          <Box key={c} component="button" type="button" aria-label={`Colour ${c}`} aria-pressed={inv.color === c} onClick={() => set("color", c)}
+            sx={{ width: 30, height: 30, borderRadius: "50%", bgcolor: c, border: inv.color === c ? "3px solid #1E293B" : "2px solid #fff", boxShadow: "0 0 0 1px #bbb", cursor: "pointer", p: 0 }} />
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
 export default function FreeInvoicePage() {
-  const [inv, setInv] = useState<Invoice>(() => newInvoice());
+  const [inv, setInv] = useState<Invoice>(() => ({ ...newInvoice(), invoiceDate: "", dueDate: "" })); // dates are filled in after mount (the server and browser may disagree on "today")
   const [serverId, setServerId] = useState<string>("");
   const [savedSig, setSavedSig] = useState<string>("");
   const [serverCounted, setServerCounted] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [mode, setMode] = useState<Mode>("loading");
   const [usage, setUsage] = useState<Usage | null>(null);
+  const [step, setStep] = useState<1 | 2>(1);
   const [authOpen, setAuthOpen] = useState(false);
   const [pending, setPending] = useState<Action | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
   const [limitOpen, setLimitOpen] = useState(false);
   const [pdfJob, setPdfJob] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [toast, setToast] = useState<{ text: string; severity: "error" | "success" | "info" } | null>(null);
+  const [shown, setShown] = useState<Record<string, boolean>>({});
   const pdfRef = useRef<HTMLDivElement>(null);
+  const formTop = useRef<HTMLDivElement>(null);
   const previewWrap = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState(0.8);
 
   // ----- the draft lives in this browser -----
   useEffect(() => {
@@ -80,8 +122,11 @@ export default function FreeInvoicePage() {
         setServerId(typeof d.serverId === "string" ? d.serverId : "");
         setSavedSig(typeof d.savedSig === "string" ? d.savedSig : "");
         setServerCounted(d.serverCounted === true);
+      } else {
+        setInv(newInvoice());
       }
     } catch {
+      setInv(newInvoice());
       // An unreadable draft is ignored.
     }
     setLoaded(true);
@@ -119,6 +164,7 @@ export default function FreeInvoicePage() {
   const setParty = (who: "seller" | "buyer", k: keyof Party, v: string) => setInv((p) => ({ ...p, [who]: { ...p[who], [k]: v } }));
   const setLine = (i: number, k: string, v: string) => setInv((p) => ({ ...p, items: p.items.map((l, x) => (x === i ? { ...l, [k]: v } : l)) }));
   const setBank = (k: string, v: string) => setInv((p) => ({ ...p, bank: { ...p.bank, [k]: v } }));
+  const reveal = (k: string) => setShown((s) => ({ ...s, [k]: true }));
 
   const t = useMemo(() => totals(inv), [inv]);
   const kind = taxKind(inv);
@@ -140,11 +186,13 @@ export default function FreeInvoicePage() {
     inv.items.forEach((l, i) => { if (formatError("hsn", l.hsn)) bad.push(`Line ${i + 1} HSN/SAC`); });
     return bad;
   }, [inv]);
+  const problemText = problems.length ? `Please fill in ${problems.join(", ")}.` : formatProblems.length ? `Please correct: ${formatProblems.slice(0, 3).join(", ")}.` : "";
 
   const signOutFree = () => {
     setFreeToken(null);
     setUsage(null);
     setMode("visitor");
+    setStep(1);
   };
 
   // ----- the PDF, made in this browser -----
@@ -154,6 +202,8 @@ export default function FreeInvoicePage() {
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const el = pdfRef.current;
       if (!el) throw new Error("not ready");
+      // Pictures (logo, signature, watermark) must be loaded before the page is drawn.
+      await Promise.all(Array.from(el.querySelectorAll("img")).map((im) => (im.complete ? Promise.resolve() : new Promise((r) => { im.onload = im.onerror = () => r(null); }))));
       const html2pdf: any = ((await import("html2pdf.js")) as any).default;
       const name = `Invoice-${(inv.invoiceNumber || "document").replace(/[^A-Za-z0-9_-]+/g, "-")}.pdf`;
       await html2pdf()
@@ -173,14 +223,20 @@ export default function FreeInvoicePage() {
   };
 
   const fail = (e: any) => setToast({ text: (e as ApiFailure)?.message || "Something went wrong. Please try again.", severity: "error" });
+  const toTop = () => setTimeout(() => formTop.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
 
   const perform = async (action: Action, m: Mode) => {
     if (problems.length || formatProblems.length) {
       setShowErrors(true);
-      setToast({ text: problems.length ? `Please fill in ${problems.join(", ")}.` : `Please correct: ${formatProblems.slice(0, 3).join(", ")}.`, severity: "error" });
+      setStep(1);
+      setToast({ text: problemText, severity: "error" });
       return;
     }
-    if (action === "preview") return setPreviewOpen(true);
+    if (action === "preview") {
+      setStep(2);
+      toTop();
+      return;
+    }
     setBusy(true);
     try {
       if (m === "free") {
@@ -228,6 +284,11 @@ export default function FreeInvoicePage() {
   const gate = (action: Action) => {
     if (mode === "loading") return;
     if (mode === "visitor") {
+      if (problems.length || formatProblems.length) {
+        setShowErrors(true);
+        setToast({ text: problemText, severity: "error" });
+        return;
+      }
       setPending(action);
       setAuthOpen(true);
       return;
@@ -251,6 +312,8 @@ export default function FreeInvoicePage() {
     setSavedSig("");
     setServerCounted(false);
     setShowErrors(false);
+    setShown({});
+    setStep(1);
   };
 
   const downloadMyData = async () => {
@@ -267,20 +330,18 @@ export default function FreeInvoicePage() {
     }
   };
 
-  // The preview is scaled to fit the window.
+  // The preview is scaled to the width it has.
+  const previewVisible = step === 2 && (mode === "free" || mode === "main");
   useEffect(() => {
-    if (!previewOpen) return;
-    const fit = () => {
-      const w = previewWrap.current?.clientWidth || DOC_WIDTH;
-      setScale(Math.min(1, w / DOC_WIDTH));
-    };
-    const h = setTimeout(fit, 50);
+    if (!previewVisible) return;
+    const fit = () => setScale(Math.min(1, (previewWrap.current?.clientWidth || DOC_WIDTH) / DOC_WIDTH));
+    const h = setTimeout(fit, 30);
     window.addEventListener("resize", fit);
     return () => {
       clearTimeout(h);
       window.removeEventListener("resize", fit);
     };
-  }, [previewOpen]);
+  }, [previewVisible]);
 
   const pickImage = async (which: "logo" | "signature", file?: File | null) => {
     if (!file) return;
@@ -291,48 +352,119 @@ export default function FreeInvoicePage() {
     }
   };
 
-  const fieldProps = (value: string, key: string, required = false) => {
-    const err = formatError(key, value) || (showErrors && required && !value.trim() ? "Required" : "");
-    return { size: "small" as const, fullWidth: true, error: Boolean(err), helperText: err || undefined };
+  const err = (value: string, key: string, required = false) => formatError(key, value) || (showErrors && required && !value.trim() ? "Required" : "");
+  const fp = (value: string, key: string, required = false) => {
+    const e = err(value, key, required);
+    return { size: "small" as const, fullWidth: true, error: Boolean(e), helperText: e || undefined, sx: { bgcolor: "#fff" } };
   };
+  const has = (k: string, v: string) => Boolean(shown[k] || v);
 
-  const partyForm = (who: "seller" | "buyer", title: string) => {
+  const pill =
+    mode === "main" ? "BizBooks account · no limit" : mode === "free" && usage ? `${usage.remaining} of ${usage.limit} free invoices left` : mode === "visitor" ? "Free · 3 invoices with a free account" : "";
+
+  // ----- Billed by / Billed to -----
+  const partyPanel = (who: "seller" | "buyer") => {
     const p = inv[who];
+    const mine = who === "seller";
     return (
-      <Section n={who === "seller" ? 2 : 3} title={title}>
-        <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
-          <TextField label={who === "seller" ? "Business name *" : "Client name *"} value={p.name} onChange={(e) => setParty(who, "name", e.target.value)} inputProps={{ maxLength: 150 }} sx={{ gridColumn: { sm: "1 / -1" } }} {...fieldProps(p.name, "name", true)} />
-          <TextField label="Address" value={p.address} onChange={(e) => setParty(who, "address", e.target.value)} inputProps={{ maxLength: 250 }} sx={{ gridColumn: { sm: "1 / -1" } }} {...fieldProps(p.address, "address")} />
-          <TextField label="City" value={p.city} onChange={(e) => setParty(who, "city", e.target.value)} inputProps={{ maxLength: 100 }} {...fieldProps(p.city, "city")} />
-          <TextField label="PIN code" value={p.pincode} onChange={(e) => setParty(who, "pincode", e.target.value)} inputProps={{ maxLength: 10 }} {...fieldProps(p.pincode, "pincode")} />
-          <TextField select label={who === "seller" ? "State" : "State (place of supply)"} value={p.state} onChange={(e) => setParty(who, "state", e.target.value)} {...fieldProps(p.state, "state")}>
+      <Box sx={{ bgcolor: SOFT, borderRadius: 2, p: { xs: 2, sm: 2.5 } }}>
+        <Typography sx={{ fontWeight: 700, fontSize: 16, mb: 0.25 }}>{mine ? "Billed By" : "Billed To"} <Typography component="span" sx={{ fontSize: 12, fontWeight: 400, color: "text.secondary" }}>{mine ? "(Your details)" : "(Client details)"}</Typography></Typography>
+        <Typography sx={{ fontSize: 12, color: "text.secondary", mb: 1.5 }}>{mine ? "Who is issuing this invoice" : "Who is paying this invoice"}</Typography>
+        <Box sx={{ display: "grid", gap: 1.5 }}>
+          <TextField label={mine ? "Your business name" : "Client's business name"} required value={p.name} onChange={(e) => setParty(who, "name", e.target.value)} inputProps={{ maxLength: 150 }} {...fp(p.name, "name", true)} />
+          <TextField label="Address (optional)" value={p.address} onChange={(e) => setParty(who, "address", e.target.value)} inputProps={{ maxLength: 250 }} {...fp(p.address, "address")} />
+          <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: "1fr 1fr" }}>
+            <TextField label="City" value={p.city} onChange={(e) => setParty(who, "city", e.target.value)} inputProps={{ maxLength: 100 }} {...fp(p.city, "city")} />
+            <TextField label="PIN code" value={p.pincode} onChange={(e) => setParty(who, "pincode", e.target.value)} inputProps={{ maxLength: 10 }} {...fp(p.pincode, "pincode")} />
+          </Box>
+          <TextField select label="State" value={p.state} onChange={(e) => setParty(who, "state", e.target.value)} {...fp(p.state, "state")}>
             <MenuItem value=""><em>Not set</em></MenuItem>
             {STATES.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
           </TextField>
-          <TextField label="GSTIN" value={p.gstin} onChange={(e) => setParty(who, "gstin", e.target.value.toUpperCase())} inputProps={{ maxLength: 15 }} {...fieldProps(p.gstin, "gstin")} />
-          <TextField label="PAN" value={p.pan} onChange={(e) => setParty(who, "pan", e.target.value.toUpperCase())} inputProps={{ maxLength: 10 }} {...fieldProps(p.pan, "pan")} />
-          <TextField label="Email" value={p.email} onChange={(e) => setParty(who, "email", e.target.value)} inputProps={{ maxLength: 254 }} {...fieldProps(p.email, "email")} />
-          <TextField label="Phone" value={p.phone} onChange={(e) => setParty(who, "phone", e.target.value)} inputProps={{ maxLength: 20 }} {...fieldProps(p.phone, "phone")} />
+          <TextField label={mine ? "Your GSTIN (optional)" : "Client's GSTIN (optional)"} value={p.gstin} onChange={(e) => setParty(who, "gstin", e.target.value.toUpperCase())} inputProps={{ maxLength: 15 }} {...fp(p.gstin, "gstin")} />
+          {has(`${who}.pan`, p.pan) && <TextField label="PAN" value={p.pan} onChange={(e) => setParty(who, "pan", e.target.value.toUpperCase())} inputProps={{ maxLength: 10 }} {...fp(p.pan, "pan")} />}
+          {has(`${who}.email`, p.email) && <TextField label="Email" value={p.email} onChange={(e) => setParty(who, "email", e.target.value)} inputProps={{ maxLength: 254 }} {...fp(p.email, "email")} />}
+          {has(`${who}.phone`, p.phone) && <TextField label="Phone" value={p.phone} onChange={(e) => setParty(who, "phone", e.target.value)} inputProps={{ maxLength: 20 }} {...fp(p.phone, "phone")} />}
         </Box>
-      </Section>
+        <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap", mt: 1 }}>
+          {!has(`${who}.email`, p.email) && <AddLink onClick={() => reveal(`${who}.email`)}>Add Email</AddLink>}
+          {!has(`${who}.phone`, p.phone) && <AddLink onClick={() => reveal(`${who}.phone`)}>Add Phone</AddLink>}
+          {!has(`${who}.pan`, p.pan) && <AddLink onClick={() => reveal(`${who}.pan`)}>Add PAN</AddLink>}
+        </Box>
+      </Box>
     );
   };
 
-  const pill =
-    mode === "main" ? "BizBooks account · no limit" : mode === "free" && usage ? `${usage.remaining} of ${usage.limit} free invoices left` : mode === "visitor" ? "Free · sign in to preview & download" : "";
+  // ----- item lines: a table on wide screens, cards on narrow ones -----
+  const TABLE = "minmax(150px,2.4fr) 84px 76px 72px 92px 72px 96px 96px 104px 34px";
+  const head = (s: string, left = false) => <Box sx={{ textAlign: left ? "left" : "right", fontWeight: 700, fontSize: 12, color: "#fff" }}>{s}</Box>;
+  const num = { "& input": { textAlign: "right" } };
+  const lineRow = (l: typeof inv.items[number], i: number) => {
+    const ln = t.lines[i];
+    const taxText = kind === null ? "—" : kind ? rupees(ln.cgst + ln.sgst) : rupees(ln.igst);
+    const descOn = has(`line${i}.desc`, l.description);
+    return (
+      <Box key={i} sx={{ borderBottom: "1px solid #E3E8E3", py: 1.25 }}>
+        <Box sx={{ display: { xs: "none", lg: "grid" }, gridTemplateColumns: TABLE, gap: 1, alignItems: "start" }}>
+          <TextField variant="standard" placeholder="Item name" value={l.name} onChange={(e) => setLine(i, "name", e.target.value)} inputProps={{ maxLength: 200, "aria-label": `Item ${i + 1} name` }} />
+          <TextField variant="standard" placeholder="HSN/SAC" value={l.hsn} onChange={(e) => setLine(i, "hsn", e.target.value)} inputProps={{ maxLength: 8, "aria-label": `Item ${i + 1} HSN or SAC` }} error={Boolean(err(l.hsn, "hsn"))} helperText={err(l.hsn, "hsn") ? "4, 6 or 8 digits" : undefined} />
+          <TextField select variant="standard" value={GST_RATES.includes(l.gstRate) ? l.gstRate : "18"} onChange={(e) => setLine(i, "gstRate", e.target.value)} disabled={kind === null} inputProps={{ "aria-label": `Item ${i + 1} GST rate` }}>
+            {GST_RATES.map((r) => <MenuItem key={r} value={r}>{r}%</MenuItem>)}
+          </TextField>
+          <TextField variant="standard" value={l.quantity} onChange={(e) => setLine(i, "quantity", e.target.value)} inputProps={{ inputMode: "decimal", "aria-label": `Item ${i + 1} quantity` }} sx={num} />
+          <TextField variant="standard" placeholder="0" value={l.price} onChange={(e) => setLine(i, "price", e.target.value)} InputProps={{ startAdornment: <InputAdornment position="start">₹</InputAdornment> }} inputProps={{ inputMode: "decimal", "aria-label": `Item ${i + 1} rate` }} sx={num} />
+          <TextField variant="standard" placeholder="0" value={l.discountPercent} onChange={(e) => setLine(i, "discountPercent", e.target.value)} InputProps={{ endAdornment: <InputAdornment position="end">%</InputAdornment> }} inputProps={{ inputMode: "decimal", "aria-label": `Item ${i + 1} discount percent` }} sx={num} />
+          <Box sx={{ textAlign: "right", fontSize: 14, pt: 0.5 }}>{rupees(ln.taxable)}</Box>
+          <Box sx={{ textAlign: "right", fontSize: 14, pt: 0.5, color: "text.secondary" }}>{taxText}</Box>
+          <Box sx={{ textAlign: "right", fontSize: 14, pt: 0.5, fontWeight: 700 }}>{rupees(ln.total)}</Box>
+          <IconButton size="small" aria-label={`Remove item ${i + 1}`} disabled={inv.items.length === 1} onClick={() => setInv((p) => ({ ...p, items: p.items.filter((_, x) => x !== i) }))}><DeleteOutlineIcon fontSize="small" /></IconButton>
+        </Box>
 
-  const actionButtons = (
-    <Box sx={{ display: "grid", gap: 1 }}>
-      <Button variant="contained" disabled={busy || mode === "loading"} onClick={() => gate("preview")}>Preview invoice</Button>
-      <Button variant="contained" disabled={busy || mode === "loading"} onClick={() => gate("download")}>{busy ? "Preparing…" : "Download PDF"}</Button>
+        <Box sx={{ display: { xs: "grid", lg: "none" }, gap: 1.25, gridTemplateColumns: "1fr 1fr 1fr" }}>
+          <Box sx={{ gridColumn: "1 / -1", display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography sx={{ fontWeight: 700, fontSize: 13 }}>{i + 1}.</Typography>
+            <TextField size="small" fullWidth label="Item name" value={l.name} onChange={(e) => setLine(i, "name", e.target.value)} inputProps={{ maxLength: 200 }} />
+            <IconButton size="small" aria-label={`Remove item ${i + 1}`} disabled={inv.items.length === 1} onClick={() => setInv((p) => ({ ...p, items: p.items.filter((_, x) => x !== i) }))}><DeleteOutlineIcon fontSize="small" /></IconButton>
+          </Box>
+          <TextField size="small" label="Quantity" value={l.quantity} onChange={(e) => setLine(i, "quantity", e.target.value)} inputProps={{ inputMode: "decimal" }} />
+          <TextField size="small" label="Rate (₹)" value={l.price} onChange={(e) => setLine(i, "price", e.target.value)} inputProps={{ inputMode: "decimal" }} />
+          <TextField size="small" label="Discount %" value={l.discountPercent} onChange={(e) => setLine(i, "discountPercent", e.target.value)} inputProps={{ inputMode: "decimal" }} />
+          <TextField size="small" label="HSN/SAC" value={l.hsn} onChange={(e) => setLine(i, "hsn", e.target.value)} inputProps={{ maxLength: 8 }} error={Boolean(err(l.hsn, "hsn"))} helperText={err(l.hsn, "hsn") ? "4, 6 or 8 digits" : undefined} />
+          <TextField select size="small" label="GST %" value={GST_RATES.includes(l.gstRate) ? l.gstRate : "18"} onChange={(e) => setLine(i, "gstRate", e.target.value)} disabled={kind === null}>
+            {GST_RATES.map((r) => <MenuItem key={r} value={r}>{r}%</MenuItem>)}
+          </TextField>
+          <Box sx={{ textAlign: "right", alignSelf: "center" }}><Typography sx={{ fontSize: 11, color: "text.secondary", lineHeight: 1 }}>Total</Typography><Typography sx={{ fontWeight: 700 }}>{rupees(ln.total)}</Typography></Box>
+        </Box>
+
+        {descOn ? (
+          <TextField fullWidth size="small" sx={{ mt: 1, bgcolor: "#fff" }} placeholder="Description (optional)" value={l.description} onChange={(e) => setLine(i, "description", e.target.value)} inputProps={{ maxLength: 500 }} />
+        ) : (
+          <AddLink onClick={() => reveal(`line${i}.desc`)}>Add Description</AddLink>
+        )}
+      </Box>
+    );
+  };
+
+  const optional = (key: string, value: string, label: string, node: React.ReactNode) => (has(key, value) ? node : <DashedButton onClick={() => reveal(key)}>{label}</DashedButton>);
+
+  const stepper = (
+    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5, mb: 2, flexWrap: "wrap" }}>
+      {[{ n: 1, label: "Add invoice details" }, { n: 2, label: "Design & download" }].map((s, i) => (
+        <React.Fragment key={s.n}>
+          {i > 0 && <Typography sx={{ color: "#999" }}>›</Typography>}
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, opacity: step === s.n ? 1 : 0.55 }}>
+            <Box sx={{ width: 24, height: 24, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 700, bgcolor: step === s.n ? GREEN : "transparent", color: step === s.n ? "#fff" : "#555", border: step === s.n ? "none" : "1px solid #888" }}>{s.n}</Box>
+            <Typography sx={{ fontWeight: step === s.n ? 700 : 500, fontSize: 15 }}>{s.label}</Typography>
+          </Box>
+        </React.Fragment>
+      ))}
     </Box>
   );
 
   return (
-    <Box sx={{ bgcolor: "background.default", minHeight: "100vh", pb: { xs: 9, md: 0 } }}>
+    <Box sx={{ bgcolor: "#fff", minHeight: "100vh" }}>
       <Box component="header" sx={{ bgcolor: "primary.main", color: "#fff", px: { xs: 2, md: 4 }, py: 1.25, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", position: "sticky", top: 0, zIndex: 10 }}>
         <MuiLink href="/" underline="none" sx={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>BizBooks</MuiLink>
-        <Typography sx={{ fontSize: 14, opacity: 0.95 }}>Free invoice generator</Typography>
         <Box sx={{ flex: 1 }} />
         {pill && <Chip label={pill} size="small" sx={{ bgcolor: "#fff", color: "primary.main", fontWeight: 700 }} />}
         {mode === "visitor" && <Button size="small" variant="outlined" sx={{ color: "#fff", borderColor: "#fff" }} onClick={() => { setPending(null); setAuthOpen(true); }}>Sign in</Button>}
@@ -340,11 +472,19 @@ export default function FreeInvoicePage() {
         {mode === "main" && <Button size="small" variant="outlined" sx={{ color: "#fff", borderColor: "#fff" }} href="/home">Open BizBooks</Button>}
       </Box>
 
-      <Box sx={{ maxWidth: 1180, mx: "auto", px: { xs: 2, md: 3 }, py: 2.5 }}>
-        <Typography component="h1" sx={{ fontSize: { xs: 22, md: 28 }, fontWeight: 700 }}>Create a GST invoice online, free</Typography>
-        <Typography sx={{ color: "text.secondary", fontSize: 14, mb: 2 }}>
-          Fill in the details below. Sign in (it takes a minute) to preview and download the PDF. A free account can download 3 invoices.
+      {/* Hero */}
+      <Box sx={{ bgcolor: GREEN, color: "#fff", textAlign: "center", px: 2, pt: { xs: 4, md: 6 }, pb: { xs: 5, md: 7 } }}>
+        <Typography component="h1" sx={{ fontSize: { xs: 26, md: 40 }, fontWeight: 700, lineHeight: 1.2, maxWidth: 780, mx: "auto" }}>Free Invoice Generator: create GST invoices online</Typography>
+        <Typography sx={{ fontSize: { xs: 14, md: 17 }, opacity: 0.95, maxWidth: 640, mx: "auto", mt: 1.5 }}>
+          Add your details, pick a template and download a professional PDF invoice. CGST, SGST and IGST are worked out for you, and the amount is written in words.
         </Typography>
+        <Button variant="contained" sx={{ mt: 3, bgcolor: "#fff", color: GREEN, fontWeight: 700, "&:hover": { bgcolor: "#EAF4EA" } }} onClick={() => formTop.current?.scrollIntoView({ behavior: "smooth" })}>Create free invoice ↓</Button>
+        <Typography sx={{ fontSize: 13, opacity: 0.9, mt: 1.5 }}>3 free invoices with a free account · No card needed · Made by Abielan Tech</Typography>
+      </Box>
+
+      <Box ref={formTop} sx={{ maxWidth: 1120, mx: "auto", px: { xs: 1.5, md: 3 }, py: { xs: 3, md: 4 }, scrollMarginTop: 70 }}>
+        <Typography component="h2" sx={{ textAlign: "center", fontSize: { xs: 20, md: 26 }, fontWeight: 600, mb: 2 }}>Invoice generator <Typography component="span" sx={{ color: "text.secondary", fontSize: { xs: 14, md: 18 }, fontWeight: 400 }}>(add details, choose a look, download)</Typography></Typography>
+        {stepper}
 
         {mode === "free" && usage && usage.remaining === 0 && !serverCounted && (
           <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" size="small" href="/organisation">Sign up for BizBooks</Button>}>
@@ -352,148 +492,174 @@ export default function FreeInvoicePage() {
           </Alert>
         )}
 
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "minmax(0,1fr) 340px" }, gap: 2.5, alignItems: "start" }}>
-          <Box>
-            <Section n={1} title="Invoice details">
-              <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", sm: "repeat(4, 1fr)" } }}>
-                <TextField size="small" label="Title" value={inv.title} onChange={(e) => set("title", e.target.value)} inputProps={{ maxLength: 40 }} />
-                <TextField size="small" label="Invoice no. *" value={inv.invoiceNumber} onChange={(e) => set("invoiceNumber", e.target.value)} inputProps={{ maxLength: 40 }} error={showErrors && !inv.invoiceNumber.trim()} helperText={showErrors && !inv.invoiceNumber.trim() ? "Required" : undefined} />
-                <TextField size="small" type="date" label="Invoice date *" InputLabelProps={{ shrink: true }} value={inv.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
-                <TextField size="small" type="date" label="Due date" InputLabelProps={{ shrink: true }} value={inv.dueDate} onChange={(e) => set("dueDate", e.target.value)} />
-              </Box>
-              <Box sx={{ mt: 1.5, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
-                {inv.logo ? <img src={inv.logo} alt="Your logo" style={{ maxHeight: 56, maxWidth: 160, border: "1px solid #ddd", borderRadius: 6 }} /> : null}
-                <Button component="label" variant="outlined" size="small">
-                  {inv.logo ? "Change logo" : "Add logo"}
-                  <input hidden type="file" accept="image/png,image/jpeg" onChange={(e) => { pickImage("logo", e.target.files?.[0]); e.target.value = ""; }} />
-                </Button>
-                {inv.logo && <Button size="small" onClick={() => set("logo", "")}>Remove</Button>}
-                <Typography sx={{ fontSize: 12, color: "text.secondary" }}>PNG or JPG, up to 150 KB</Typography>
-              </Box>
-            </Section>
-
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "1fr 1fr" }, columnGap: 2 }}>
-              {partyForm("seller", "Billed by (you)")}
-              {partyForm("buyer", "Billed to (client)")}
+        {step === 1 && (
+          <Box sx={{ border: "1px solid #E3E8E3", borderRadius: 2, boxShadow: "0 2px 10px rgba(0,0,0,.05)", p: { xs: 1.5, sm: 3, md: 4 } }}>
+            <Box sx={{ textAlign: "center", mb: 2 }}>
+              <TextField variant="standard" value={inv.title} onChange={(e) => set("title", e.target.value)} inputProps={{ maxLength: 40, "aria-label": "Invoice title", style: { textAlign: "center", fontSize: 30, color: "#777" } }} sx={{ maxWidth: 360 }} />
+              <Typography sx={{ fontSize: 12, color: "text.secondary" }}>You can rename the title (for example "Tax Invoice" or "Proforma Invoice")</Typography>
             </Box>
 
-            <Section n={4} title="Items" hint="Amounts are in Indian rupees. Add both states to get CGST + SGST (same state) or IGST (different states) automatically.">
-              <Box sx={{ maxWidth: 360, mb: 1.5 }}>
-                <TextField select size="small" fullWidth label="GST" value={inv.gstMode} onChange={(e) => set("gstMode", e.target.value as Invoice["gstMode"])}
-                  helperText={kind === null ? "No GST on this invoice" : kind ? "CGST + SGST will be charged" : "IGST will be charged"}>
-                  <MenuItem value="auto">Automatic from the two states</MenuItem>
-                  <MenuItem value="intra">CGST + SGST (same state)</MenuItem>
-                  <MenuItem value="inter">IGST (different states)</MenuItem>
-                  <MenuItem value="none">No GST</MenuItem>
-                </TextField>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "minmax(0,1fr) 260px" }, gap: 3, mb: 3 }}>
+              <Box sx={{ display: "grid", gap: 1.5, maxWidth: 420 }}>
+                <TextField variant="standard" label="Invoice No." required value={inv.invoiceNumber} onChange={(e) => set("invoiceNumber", e.target.value)} inputProps={{ maxLength: 40 }} error={showErrors && !inv.invoiceNumber.trim()} helperText={showErrors && !inv.invoiceNumber.trim() ? "Required" : undefined} />
+                <TextField variant="standard" type="date" label="Invoice Date" required InputLabelProps={{ shrink: true }} value={inv.invoiceDate} onChange={(e) => set("invoiceDate", e.target.value)} />
+                <TextField variant="standard" type="date" label="Due Date" InputLabelProps={{ shrink: true }} value={inv.dueDate} onChange={(e) => set("dueDate", e.target.value)} />
               </Box>
-              {inv.items.map((l, i) => (
-                <Box key={i} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 1.5, p: 1.5, mb: 1.5 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
-                    <Typography sx={{ fontWeight: 600, fontSize: 13 }}>Item {i + 1}</Typography>
-                    <IconButton size="small" aria-label={`Remove item ${i + 1}`} disabled={inv.items.length === 1} onClick={() => setInv((p) => ({ ...p, items: p.items.filter((_, x) => x !== i) }))}><DeleteOutlineIcon fontSize="small" /></IconButton>
-                  </Box>
-                  <Box sx={{ display: "grid", gap: 1.25, gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(6, 1fr)" } }}>
-                    <TextField size="small" label="Item name" value={l.name} onChange={(e) => setLine(i, "name", e.target.value)} inputProps={{ maxLength: 200 }} sx={{ gridColumn: { xs: "1 / -1", md: "span 3" } }} />
-                    <TextField label="HSN/SAC" value={l.hsn} onChange={(e) => setLine(i, "hsn", e.target.value)} inputProps={{ maxLength: 8 }} sx={{ gridColumn: { md: "span 1" } }} {...fieldProps(l.hsn, "hsn")} />
-                    <TextField size="small" label="Quantity" inputMode="decimal" value={l.quantity} onChange={(e) => setLine(i, "quantity", e.target.value)} />
-                    <TextField size="small" label="Rate (₹)" inputMode="decimal" value={l.price} onChange={(e) => setLine(i, "price", e.target.value)} />
-                    <TextField size="small" label="Discount %" inputMode="decimal" value={l.discountPercent} onChange={(e) => setLine(i, "discountPercent", e.target.value)} />
-                    <TextField select size="small" label="GST %" value={GST_RATES.includes(l.gstRate) ? l.gstRate : "18"} onChange={(e) => setLine(i, "gstRate", e.target.value)} disabled={kind === null}>
-                      {GST_RATES.map((r) => <MenuItem key={r} value={r}>{r}%</MenuItem>)}
-                    </TextField>
-                    <TextField size="small" label="Description (optional)" value={l.description} onChange={(e) => setLine(i, "description", e.target.value)} inputProps={{ maxLength: 500 }} sx={{ gridColumn: "1 / -1" }} />
-                  </Box>
-                  <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 0.75, textAlign: "right" }}>Line total {rupees(t.lines[i]?.total || 0)}</Typography>
+              <Box>
+                <Box component="label" sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0.5, border: "2px dashed #B7C7B7", borderRadius: 2, minHeight: 120, cursor: "pointer", color: "text.secondary", bgcolor: "#FAFCFA", p: 1, textAlign: "center", "&:hover": { bgcolor: SOFT } }}>
+                  {inv.logo ? <img src={inv.logo} alt="Your logo" style={{ maxHeight: 90, maxWidth: 220 }} /> : <><AddPhotoAlternateOutlinedIcon /><Typography sx={{ fontSize: 14, fontWeight: 600 }}>Add Business Logo</Typography><Typography sx={{ fontSize: 11 }}>PNG or JPG, up to 150 KB</Typography></>}
+                  <input hidden type="file" accept="image/png,image/jpeg" onChange={(e) => { pickImage("logo", e.target.files?.[0]); e.target.value = ""; }} />
                 </Box>
-              ))}
-              <Button startIcon={<AddIcon />} size="small" variant="outlined" disabled={inv.items.length >= MAX_LINES} onClick={() => setInv((p) => ({ ...p, items: [...p.items, emptyLine()] }))}>Add item</Button>
-              {showErrors && !inv.items.some((l) => l.name.trim() && Number(l.quantity) > 0) && <Typography sx={{ color: "error.main", fontSize: 12, mt: 0.5 }}>Add at least one item with a name and quantity.</Typography>}
+                {inv.logo && <Box sx={{ textAlign: "center" }}><Button size="small" onClick={() => set("logo", "")}>Remove logo</Button></Box>}
+              </Box>
+            </Box>
 
-              <Box sx={{ mt: 2.5 }}>
-                <Typography sx={{ fontWeight: 600, fontSize: 13, mb: 1 }}>Extra charges and discount</Typography>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2, mb: 3 }}>
+              {partyPanel("seller")}
+              {partyPanel("buyer")}
+            </Box>
+
+            <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", alignItems: "flex-start", mb: 2 }}>
+              <TextField select size="small" label="GST" value={inv.gstMode} onChange={(e) => set("gstMode", e.target.value as Invoice["gstMode"])} sx={{ minWidth: 260 }}
+                helperText={kind === null ? "No GST on this invoice" : kind ? "CGST + SGST (same state)" : "IGST (different states)"}>
+                <MenuItem value="auto">Automatic from the two states</MenuItem>
+                <MenuItem value="intra">CGST + SGST (same state)</MenuItem>
+                <MenuItem value="inter">IGST (different states)</MenuItem>
+                <MenuItem value="none">No GST</MenuItem>
+              </TextField>
+              <TextField size="small" label="Currency" value="Indian Rupee (INR, ₹)" disabled sx={{ minWidth: 220 }} />
+            </Box>
+
+            <Box sx={{ display: { xs: "none", lg: "grid" }, gridTemplateColumns: TABLE, gap: 1, bgcolor: GREEN, borderRadius: "8px 8px 0 0", px: 0, py: 1, alignItems: "center", "& > div": { px: 0.5 } }}>
+              {head("Item", true)}{head("HSN/SAC")}{head("GST rate")}{head("Qty")}{head("Rate")}{head("Disc.")}{head("Amount")}{head(kind === false ? "IGST" : "CGST+SGST")}{head("Total")}<Box />
+            </Box>
+            <Box sx={{ border: { lg: "1px solid #E3E8E3" }, borderTop: 0, px: { lg: 0.5 } }}>
+              {inv.items.map(lineRow)}
+            </Box>
+            <Box sx={{ mt: 1.5 }}>
+              <DashedButton onClick={() => setInv((p) => ({ ...p, items: [...p.items, emptyLine()] }))} disabled={inv.items.length >= MAX_LINES}>Add New Line</DashedButton>
+              {showErrors && !inv.items.some((l) => l.name.trim() && Number(l.quantity) > 0) && <Typography sx={{ color: "error.main", fontSize: 12, mt: 0.5 }}>Add at least one item with a name and quantity.</Typography>}
+            </Box>
+
+            {/* Totals */}
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 340px" }, gap: 3, mt: 3, alignItems: "start" }}>
+              <Box sx={{ display: "grid", gap: 1.5 }}>
+                {optional("terms", inv.terms, "Add Terms & Conditions", <TextField multiline minRows={3} fullWidth label="Terms & conditions" value={inv.terms} onChange={(e) => set("terms", e.target.value)} inputProps={{ maxLength: 2000 }} />)}
+                {optional("notes", inv.notes, "Add Notes", <TextField multiline minRows={3} fullWidth label="Notes" value={inv.notes} onChange={(e) => set("notes", e.target.value)} inputProps={{ maxLength: 1500 }} />)}
+                {optional("bank", Object.values(inv.bank).join(""), "Add Bank Details", (
+                  <Box sx={{ bgcolor: SOFT, borderRadius: 2, p: 2, display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
+                    <Typography sx={{ fontWeight: 700, gridColumn: "1 / -1" }}>Bank details</Typography>
+                    <TextField label="Account holder" value={inv.bank.accountName} onChange={(e) => setBank("accountName", e.target.value)} inputProps={{ maxLength: 100 }} {...fp(inv.bank.accountName, "accountName")} />
+                    <TextField label="Bank name" value={inv.bank.bankName} onChange={(e) => setBank("bankName", e.target.value)} inputProps={{ maxLength: 100 }} {...fp(inv.bank.bankName, "bankName")} />
+                    <TextField label="Account number" value={inv.bank.accountNumber} onChange={(e) => setBank("accountNumber", e.target.value)} inputProps={{ maxLength: 18 }} {...fp(inv.bank.accountNumber, "accountNumber")} />
+                    <TextField label="IFSC" value={inv.bank.ifsc} onChange={(e) => setBank("ifsc", e.target.value.toUpperCase())} inputProps={{ maxLength: 11 }} {...fp(inv.bank.ifsc, "ifsc")} />
+                    <TextField label="UPI ID (optional)" value={inv.bank.upi} onChange={(e) => setBank("upi", e.target.value)} inputProps={{ maxLength: 80 }} {...fp(inv.bank.upi, "upi")} />
+                  </Box>
+                ))}
+                {inv.signature ? (
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                    <img src={inv.signature} alt="Your signature" style={{ maxHeight: 50, maxWidth: 140, border: "1px solid #ddd", borderRadius: 6 }} />
+                    <Button size="small" onClick={() => set("signature", "")}>Remove signature</Button>
+                  </Box>
+                ) : (
+                  <Button component="label" fullWidth startIcon={<AddIcon fontSize="small" />} sx={{ border: "1px dashed #B7C7B7", color: "#333", textTransform: "none", fontWeight: 600, py: 1, "&:hover": { bgcolor: SOFT } }}>
+                    Add Signature
+                    <input hidden type="file" accept="image/png,image/jpeg" onChange={(e) => { pickImage("signature", e.target.files?.[0]); e.target.value = ""; }} />
+                  </Button>
+                )}
+              </Box>
+
+              <Box sx={{ bgcolor: SOFT, borderRadius: 2, p: 2 }}>
+                {[
+                  ["Amount", rupees(t.gross), true],
+                  ["Discount", "−" + rupees(t.discount), t.discount > 0],
+                  ["CGST", rupees(t.cgst), kind === true],
+                  ["SGST", rupees(t.sgst), kind === true],
+                  ["IGST", rupees(t.igst), kind === false],
+                ].filter((r) => r[2]).map((r, i) => (
+                  <Box key={i} sx={{ display: "flex", justifyContent: "space-between", fontSize: 14, py: 0.4 }}><span>{r[0] as string}</span><span>{r[1] as string}</span></Box>
+                ))}
                 {inv.extraCharges.map((c, i) => (
-                  <Box key={i} sx={{ display: "grid", gridTemplateColumns: "1fr 130px auto", gap: 1, mb: 1 }}>
-                    <TextField size="small" label="Label (e.g. Shipping)" value={c.label} onChange={(e) => setInv((p) => ({ ...p, extraCharges: p.extraCharges.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)) }))} inputProps={{ maxLength: 60 }} />
-                    <TextField size="small" label="Amount (₹)" inputMode="decimal" value={c.amount} onChange={(e) => setInv((p) => ({ ...p, extraCharges: p.extraCharges.map((x, k) => (k === i ? { ...x, amount: e.target.value } : x)) }))} />
+                  <Box key={i} sx={{ display: "grid", gridTemplateColumns: "1fr 110px auto", gap: 1, my: 0.75, alignItems: "center" }}>
+                    <TextField size="small" placeholder="Extra charge (e.g. Shipping)" value={c.label} onChange={(e) => setInv((p) => ({ ...p, extraCharges: p.extraCharges.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)) }))} inputProps={{ maxLength: 60 }} sx={{ bgcolor: "#fff" }} />
+                    <TextField size="small" placeholder="₹ 0" value={c.amount} onChange={(e) => setInv((p) => ({ ...p, extraCharges: p.extraCharges.map((x, k) => (k === i ? { ...x, amount: e.target.value } : x)) }))} inputProps={{ inputMode: "decimal" }} sx={{ bgcolor: "#fff" }} />
                     <IconButton size="small" aria-label="Remove charge" onClick={() => setInv((p) => ({ ...p, extraCharges: p.extraCharges.filter((_, k) => k !== i) }))}><DeleteOutlineIcon fontSize="small" /></IconButton>
                   </Box>
                 ))}
-                <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", alignItems: "center" }}>
-                  <Button size="small" startIcon={<AddIcon />} disabled={inv.extraCharges.length >= MAX_EXTRA} onClick={() => setInv((p) => ({ ...p, extraCharges: [...p.extraCharges, { label: "", amount: "" }] }))}>Add charge</Button>
-                  <TextField size="small" label="Extra discount (₹)" inputMode="decimal" value={inv.discountAmount} onChange={(e) => set("discountAmount", e.target.value)} sx={{ width: 170 }} />
-                  <FormControlLabel control={<Switch size="small" checked={inv.roundOff} onChange={(e) => set("roundOff", e.target.checked)} />} label={<Typography sx={{ fontSize: 13 }}>Round off to whole rupees</Typography>} />
+                {(has("extraDiscount", inv.discountAmount)) && (
+                  <Box sx={{ display: "grid", gridTemplateColumns: "1fr 110px", gap: 1, my: 0.75, alignItems: "center" }}>
+                    <Typography sx={{ fontSize: 14 }}>Extra discount</Typography>
+                    <TextField size="small" placeholder="₹ 0" value={inv.discountAmount} onChange={(e) => set("discountAmount", e.target.value)} inputProps={{ inputMode: "decimal" }} sx={{ bgcolor: "#fff" }} />
+                  </Box>
+                )}
+                <Box sx={{ display: "flex", gap: 0.5, flexWrap: "wrap" }}>
+                  <AddLink onClick={() => setInv((p) => ({ ...p, extraCharges: [...p.extraCharges, { label: "", amount: "" }] }))} disabled={inv.extraCharges.length >= MAX_EXTRA}>Add Extra Charge</AddLink>
+                  {!has("extraDiscount", inv.discountAmount) && <AddLink onClick={() => reveal("extraDiscount")}>Add Discount</AddLink>}
+                </Box>
+                {t.roundOff !== 0 && <Box sx={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "text.secondary" }}><span>Round off</span><span>{(t.roundOff < 0 ? "−" : "") + rupees(Math.abs(t.roundOff))}</span></Box>}
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", borderTop: "1px solid #CFDACF", mt: 1, pt: 1 }}>
+                  <Typography sx={{ fontSize: 20, fontWeight: 700 }}>Total <Typography component="span" sx={{ fontSize: 14 }}>(INR)</Typography></Typography>
+                  <Typography sx={{ fontSize: 22, fontWeight: 700 }}>{rupees(t.total)}</Typography>
+                </Box>
+                <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 0.5 }}>{amountInWords(t.total)}</Typography>
+                <label style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 13, marginTop: 8 }}>
+                  <input type="checkbox" checked={inv.roundOff} onChange={(e) => set("roundOff", e.target.checked)} /> Round off to whole rupees
+                </label>
+              </Box>
+            </Box>
+
+            <Box sx={{ borderTop: "1px solid #E3E8E3", mt: 3, pt: 3 }}>
+              <DesignPicker inv={inv} set={set} />
+            </Box>
+
+            {showErrors && problemText && <Alert severity="error" sx={{ mt: 2 }}>{problemText}</Alert>}
+            <Box sx={{ textAlign: "center", mt: 3 }}>
+              <Button variant="contained" size="large" disabled={mode === "loading"} onClick={() => gate("preview")} sx={{ minWidth: 260, fontWeight: 700 }}>Continue: preview &amp; download</Button>
+              {mode === "visitor" && <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 1 }}><LockOutlinedIcon sx={{ fontSize: 13, verticalAlign: "-2px" }} /> You'll be asked to sign in or create a free account (email and password only).</Typography>}
+              <Box><Button size="small" sx={{ mt: 1 }} onClick={startNew}>Start a new invoice</Button></Box>
+            </Box>
+          </Box>
+        )}
+
+        {step === 2 && (
+          <Box sx={{ border: "1px solid #E3E8E3", borderRadius: 2, boxShadow: "0 2px 10px rgba(0,0,0,.05)", p: { xs: 1.5, sm: 3 } }}>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "minmax(0,1fr) 300px" }, gap: 3, alignItems: "start" }}>
+              <Box ref={previewWrap} sx={{ bgcolor: "#EEF1EE", borderRadius: 2, p: { xs: 1, sm: 2 }, overflow: "hidden", minHeight: 300 }}>
+                {previewVisible ? (
+                  <Box sx={{ width: DOC_WIDTH * scale, mx: "auto", boxShadow: "0 1px 6px rgba(0,0,0,.2)" }}>
+                    {/* zoom shrinks the layout box too, so the page needs no height tricks */}
+                    <div style={{ zoom: scale, width: DOC_WIDTH }}>
+                      <InvoiceDocument invoice={inv} />
+                    </div>
+                  </Box>
+                ) : (
+                  <Box sx={{ textAlign: "center", py: 6 }}>
+                    <Skeleton variant="rounded" height={220} sx={{ maxWidth: 420, mx: "auto", mb: 2 }} animation={false} />
+                    <LockOutlinedIcon sx={{ fontSize: 34, color: GREEN }} />
+                    <Typography sx={{ fontWeight: 700, mt: 1 }}>Sign in to see your invoice</Typography>
+                    <Button variant="contained" sx={{ mt: 1.5 }} onClick={() => { setPending("preview"); setAuthOpen(true); }}>Sign in or create a free account</Button>
+                  </Box>
+                )}
+              </Box>
+              <Box sx={{ display: "grid", gap: 2 }}>
+                <DesignPicker inv={inv} set={set} />
+                <Box sx={{ display: "grid", gap: 1, borderTop: "1px solid #E3E8E3", pt: 2 }}>
+                  <Button variant="contained" size="large" disabled={busy || mode === "loading"} onClick={() => gate("download")} sx={{ fontWeight: 700 }}>{busy ? "Preparing…" : "Download PDF"}</Button>
+                  {mode === "free" && usage && <Typography sx={{ fontSize: 12, color: "text.secondary" }}>The first download of an invoice uses one of your free invoices ({usage.remaining} of {usage.limit} left). Editing and downloading the same invoice again is free.</Typography>}
+                  {mode === "main" && <Typography sx={{ fontSize: 12, color: "text.secondary" }}>You're signed in to BizBooks: no limit. This invoice is not saved to your books.</Typography>}
+                  <Button onClick={() => { setStep(1); toTop(); }}>← Edit details</Button>
                 </Box>
               </Box>
-            </Section>
-
-            <Section n={5} title="Notes, terms, bank details and signature">
-              <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>
-                <TextField size="small" multiline minRows={3} label="Notes" value={inv.notes} onChange={(e) => set("notes", e.target.value)} inputProps={{ maxLength: 1500 }} />
-                <TextField size="small" multiline minRows={3} label="Terms & conditions" value={inv.terms} onChange={(e) => set("terms", e.target.value)} inputProps={{ maxLength: 2000 }} />
-                <TextField size="small" label="Account holder" value={inv.bank.accountName} onChange={(e) => setBank("accountName", e.target.value)} inputProps={{ maxLength: 100 }} />
-                <TextField size="small" label="Bank name" value={inv.bank.bankName} onChange={(e) => setBank("bankName", e.target.value)} inputProps={{ maxLength: 100 }} />
-                <TextField label="Account number" value={inv.bank.accountNumber} onChange={(e) => setBank("accountNumber", e.target.value)} inputProps={{ maxLength: 18 }} {...fieldProps(inv.bank.accountNumber, "accountNumber")} />
-                <TextField label="IFSC" value={inv.bank.ifsc} onChange={(e) => setBank("ifsc", e.target.value.toUpperCase())} inputProps={{ maxLength: 11 }} {...fieldProps(inv.bank.ifsc, "ifsc")} />
-                <TextField label="UPI ID" value={inv.bank.upi} onChange={(e) => setBank("upi", e.target.value)} inputProps={{ maxLength: 80 }} {...fieldProps(inv.bank.upi, "upi")} />
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
-                  {inv.signature ? <img src={inv.signature} alt="Your signature" style={{ maxHeight: 44, maxWidth: 120, border: "1px solid #ddd", borderRadius: 6 }} /> : null}
-                  <Button component="label" variant="outlined" size="small">
-                    {inv.signature ? "Change signature" : "Add signature"}
-                    <input hidden type="file" accept="image/png,image/jpeg" onChange={(e) => { pickImage("signature", e.target.files?.[0]); e.target.value = ""; }} />
-                  </Button>
-                  {inv.signature && <Button size="small" onClick={() => set("signature", "")}>Remove</Button>}
-                </Box>
-              </Box>
-            </Section>
-
-            <Typography sx={{ fontSize: 12, color: "text.secondary", lineHeight: 1.7, mb: 2 }}>
-              <b>Privacy:</b> what you type stays in this browser until you sign in and download. Then the invoice you download is saved on our server under your free account (email, a one-way password hash, and the invoice details you entered) so you can come back to it. We keep your email address (as an irreversible code) and how many free invoices it used, even if the account is later closed, so the 3 free invoices can't be reset. We don't sell your data. See the <MuiLink href="/legal/privacy">Privacy Policy</MuiLink> and <MuiLink href="/legal/terms">Terms</MuiLink>.
-              {mode === "free" && (
-                <> You can <MuiLink component="button" type="button" onClick={downloadMyData} sx={{ verticalAlign: "baseline", fontSize: 12 }}>download your data</MuiLink>. To close your account{SUPPORT_EMAIL ? <>, write to <MuiLink href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</MuiLink></> : ", write to the support address shown in the app"}.</>
-              )}
-            </Typography>
+            </Box>
           </Box>
+        )}
 
-          <Box sx={{ position: { md: "sticky" }, top: { md: 72 } }}>
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, mb: 2 }}>
-              <Typography component="h2" sx={{ fontSize: 16, fontWeight: 700, mb: 1 }}>Summary</Typography>
-              {[
-                ["Sub-total", rupees(t.gross), true],
-                ["Discount", "−" + rupees(t.discount), t.discount > 0],
-                ["CGST", rupees(t.cgst), kind === true],
-                ["SGST", rupees(t.sgst), kind === true],
-                ["IGST", rupees(t.igst), kind === false],
-                ["Extra charges", rupees(t.extra), t.extra > 0],
-                ["Extra discount", "−" + rupees(t.extraDiscount), t.extraDiscount > 0],
-                ["Round off", (t.roundOff < 0 ? "−" : "") + rupees(Math.abs(t.roundOff)), t.roundOff !== 0],
-              ].filter((r) => r[2]).map((r, i) => (
-                <Box key={i} sx={{ display: "flex", justifyContent: "space-between", fontSize: 14, py: 0.35 }}><span>{r[0] as string}</span><span>{r[1] as string}</span></Box>
-              ))}
-              <Box sx={{ display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 700, borderTop: "1px solid", borderColor: "divider", mt: 1, pt: 1 }}><span>Total</span><span>{rupees(t.total)}</span></Box>
-              <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 0.75 }}>{amountInWords(t.total)}</Typography>
-            </Paper>
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, mb: 2 }}>
-              <Typography component="h2" sx={{ fontSize: 16, fontWeight: 700, mb: 1 }}>Template &amp; colour</Typography>
-              <Box sx={{ display: "flex", gap: 1, mb: 1.5 }}>
-                {(["classic", "modern", "minimal"] as const).map((k) => (
-                  <Button key={k} size="small" fullWidth variant={inv.template === k ? "contained" : "outlined"} onClick={() => set("template", k)} sx={{ textTransform: "capitalize" }}>{k}</Button>
-                ))}
-              </Box>
-              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
-                {COLORS.map((c) => (
-                  <Box key={c} component="button" type="button" aria-label={`Colour ${c}`} onClick={() => set("color", c)}
-                    sx={{ width: 28, height: 28, borderRadius: "50%", bgcolor: c, border: inv.color === c ? "3px solid #1E293B" : "2px solid #fff", boxShadow: "0 0 0 1px #bbb", cursor: "pointer", p: 0 }} />
-                ))}
-              </Box>
-            </Paper>
-            <Box sx={{ display: { xs: "none", md: "block" } }}>{actionButtons}</Box>
-            <Button size="small" sx={{ mt: 1 }} onClick={startNew}>Start a new invoice</Button>
-            {(showErrors && (problems.length > 0 || formatProblems.length > 0)) && (
-              <Alert severity="error" sx={{ mt: 1.5 }}>{problems.length ? `Please fill in ${problems.join(", ")}.` : `Please correct: ${formatProblems.slice(0, 3).join(", ")}.`}</Alert>
-            )}
-          </Box>
-        </Box>
+        <Typography sx={{ fontSize: 12, color: "text.secondary", lineHeight: 1.7, mt: 3 }}>
+          <b>Privacy:</b> what you type stays in this browser until you sign in and download. Then the invoice you download is saved on our server under your free account (email, a one-way password hash, and the invoice details you entered) so you can come back to it. We keep your email address (as an irreversible code) and how many free invoices it used, even if the account is later closed, so the 3 free invoices can't be reset. We don't sell your data. See the <MuiLink href="/legal/privacy">Privacy Policy</MuiLink> and <MuiLink href="/legal/terms">Terms</MuiLink>.
+          {mode === "free" && (
+            <> You can <MuiLink component="button" type="button" onClick={downloadMyData} sx={{ verticalAlign: "baseline", fontSize: 12 }}>download your data</MuiLink>. To close your account{SUPPORT_EMAIL ? <>, write to <MuiLink href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</MuiLink></> : ", write to the support address shown in the app"}.</>
+          )}
+        </Typography>
 
         <Box component="footer" sx={{ textAlign: "center", color: "#6c718a", fontSize: 12, py: 2 }}>
           Powered by <MuiLink href="https://www.abielan.in" target="_blank" rel="noopener noreferrer" underline="hover" sx={{ fontWeight: 600 }}>Abielan Tech</MuiLink>
@@ -501,32 +667,7 @@ export default function FreeInvoicePage() {
         </Box>
       </Box>
 
-      {/* Phone: the actions stay at the foot of the screen. */}
-      <Box sx={{ display: { xs: "flex", md: "none" }, position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 20, bgcolor: "#fff", borderTop: "1px solid #ddd", p: 1.25, gap: 1, alignItems: "center" }}>
-        <Box sx={{ minWidth: 0, flex: "0 0 auto", pr: 0.5 }}>
-          <Typography sx={{ fontSize: 11, color: "text.secondary", lineHeight: 1.1 }}>Total</Typography>
-          <Typography sx={{ fontSize: 16, fontWeight: 700, lineHeight: 1.2 }}>{rupees(t.total)}</Typography>
-        </Box>
-        <Button variant="outlined" size="small" sx={{ flex: 1 }} disabled={busy || mode === "loading"} onClick={() => gate("preview")}>Preview</Button>
-        <Button variant="contained" size="small" sx={{ flex: 1 }} disabled={busy || mode === "loading"} onClick={() => gate("download")}>{busy ? "…" : "Download"}</Button>
-      </Box>
-
       <AuthDialog open={authOpen} onClose={() => { setAuthOpen(false); setPending(null); }} onSignedIn={signedIn} />
-
-      <Dialog open={previewOpen} onClose={() => setPreviewOpen(false)} fullWidth maxWidth="md">
-        <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-          <Box sx={{ flex: 1 }}>Preview</Box>
-          <Button variant="contained" size="small" disabled={busy} onClick={() => { setPreviewOpen(false); gate("download"); }}>Download PDF</Button>
-          <Button size="small" onClick={() => setPreviewOpen(false)}>Close</Button>
-        </DialogTitle>
-        <DialogContent dividers sx={{ bgcolor: "#EEF0EE", p: { xs: 1, sm: 2 } }}>
-          <Box ref={previewWrap} sx={{ width: "100%", overflow: "hidden" }}>
-            <Box sx={{ width: DOC_WIDTH, transform: `scale(${scale})`, transformOrigin: "top left", height: "auto", mb: `${(scale - 1) * 1050}px`, boxShadow: "0 1px 6px rgba(0,0,0,.2)" }}>
-              <InvoiceDocument invoice={inv} />
-            </Box>
-          </Box>
-        </DialogContent>
-      </Dialog>
 
       <Dialog open={limitOpen} onClose={() => setLimitOpen(false)} fullWidth maxWidth="xs">
         <DialogTitle>You've used your 3 free invoices</DialogTitle>

@@ -1,10 +1,14 @@
 "use client";
-import React from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { Invoice, Party, amountInWords, rupees, taxKind, totals } from "./invoiceCalc";
 
 // The invoice as shown in the preview and printed to PDF. Plain inline styles (so the PDF maker
 // draws it exactly), a fixed A4 width, and every value as a text node (never raw HTML).
 export const DOC_WIDTH = 794;
+// One A4 page is 794 x 1122.5 px at this width; the watermark is placed once per page.
+export const PAGE_HEIGHT = 1122;
+const WM_W = 300;
+const WM_H = Math.round((WM_W * 480) / 334);
 
 const niceDate = (iso: string) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
@@ -35,6 +39,13 @@ const PartyBlock = ({ title, p, color, minimal }: { title: string; p: Party; col
 };
 
 const InvoiceDocument = React.forwardRef<HTMLDivElement, { invoice: Invoice }>(function InvoiceDocument({ invoice: d }, ref) {
+  const inner = useRef<HTMLDivElement>(null);
+  const [pages, setPages] = useState(1);
+  // Whole pages, so the watermark sits in the middle of every page, the last one included.
+  useLayoutEffect(() => {
+    const h = inner.current?.offsetHeight || 0;
+    setPages(Math.max(1, Math.min(8, Math.ceil(h / PAGE_HEIGHT))));
+  });
   const t = totals(d);
   const kind = taxKind(d);
   const color = d.color;
@@ -49,7 +60,8 @@ const InvoiceDocument = React.forwardRef<HTMLDivElement, { invoice: Invoice }>(f
   const hasBank = Object.values(d.bank).some(Boolean);
 
   return (
-    <div ref={ref} style={{ width: DOC_WIDTH, boxSizing: "border-box", background: "#fff", color: "#1E293B", fontFamily: "Arial, Helvetica, sans-serif", padding: modern ? 0 : "36px 40px 28px" }}>
+    <div ref={ref} style={{ position: "relative", overflow: "hidden", width: DOC_WIDTH, minHeight: pages * PAGE_HEIGHT, boxSizing: "border-box", background: "#fff" }}>
+    <div ref={inner} style={{ width: DOC_WIDTH, boxSizing: "border-box", background: "#fff", color: "#1E293B", fontFamily: "Arial, Helvetica, sans-serif", padding: modern ? 0 : "36px 40px 28px" }}>
       {modern ? (
         <div style={{ background: color, color: "#fff", padding: "28px 40px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
           <div style={{ minWidth: 0 }}>
@@ -192,6 +204,11 @@ const InvoiceDocument = React.forwardRef<HTMLDivElement, { invoice: Invoice }>(f
           · www.abielan.in
         </div>
       </div>
+    </div>
+      {/* Abielan watermark, centred on every page */}
+      {Array.from({ length: pages }, (_, k) => (
+        <img key={k} src="/abielan-logo.png" alt="" style={{ position: "absolute", left: (DOC_WIDTH - WM_W) / 2, top: k * PAGE_HEIGHT + (PAGE_HEIGHT - WM_H) / 2, width: WM_W, height: WM_H, opacity: 0.1, pointerEvents: "none" }} />
+      ))}
     </div>
   );
 });
