@@ -464,13 +464,20 @@ export default function FreeInvoicePage() {
 
   return (
     <Box sx={{ bgcolor: "#fff", minHeight: "100vh" }}>
-      <Box component="header" sx={{ bgcolor: "primary.main", color: "#fff", px: { xs: 2, md: 4 }, py: 1.25, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", position: "sticky", top: 0, zIndex: 10 }}>
-        <MuiLink href="/" underline="none" sx={{ color: "#fff", fontWeight: 700, fontSize: 20 }}>BizBooks</MuiLink>
+      <Box component="header" sx={{ bgcolor: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)", borderBottom: "1px solid #E3EEE3", boxShadow: "0 2px 12px rgba(24,124,25,.08)", px: { xs: 1.5, md: 4 }, py: 1, display: "flex", alignItems: "center", gap: { xs: 1, md: 2 }, position: "sticky", top: 0, zIndex: 10 }}>
+        <MuiLink href="/" underline="none" sx={{ display: "flex", alignItems: "center", gap: 1, color: "#14301A", fontWeight: 800, fontSize: 20 }}>
+          <Box sx={{ width: 34, height: 34, borderRadius: 1.5, display: "grid", placeItems: "center", color: "#fff", fontWeight: 800, fontSize: 18, background: "linear-gradient(135deg, #0C4A0E, #3FA34D)", boxShadow: "0 3px 8px rgba(24,124,25,.35)" }}>B</Box>
+          BizBooks
+        </MuiLink>
+        <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 0.5, ml: 2, fontSize: 14, fontWeight: 600 }}>
+          <Box sx={{ px: 1.5, py: 0.75, borderRadius: 99, bgcolor: "#EAF5EA", color: GREEN }}>Free invoice generator</Box>
+          <MuiLink href="/" underline="none" sx={{ px: 1.5, py: 0.75, borderRadius: 99, color: "#4A5A4C", "&:hover": { bgcolor: "#F3F8F3" } }}>About BizBooks</MuiLink>
+        </Box>
         <Box sx={{ flex: 1 }} />
-        {pill && <Chip label={pill} size="small" sx={{ bgcolor: "#fff", color: "primary.main", fontWeight: 700 }} />}
-        {mode === "visitor" && <Button size="small" variant="outlined" sx={{ color: "#fff", borderColor: "#fff" }} onClick={() => { setPending(null); setAuthOpen(true); }}>Sign in</Button>}
-        {mode === "free" && <Button size="small" variant="outlined" sx={{ color: "#fff", borderColor: "#fff" }} onClick={signOutFree}>Sign out</Button>}
-        {mode === "main" && <Button size="small" variant="outlined" sx={{ color: "#fff", borderColor: "#fff" }} href="/home">Open BizBooks</Button>}
+        {pill && <Chip label={pill} size="small" sx={{ bgcolor: "#EAF5EA", color: GREEN, fontWeight: 700, border: "1px solid #CDE6CD", maxWidth: { xs: 150, sm: "none" }, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }} />}
+        {mode === "visitor" && <Button size="small" variant="contained" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} onClick={() => { setPending(null); setAuthOpen(true); }}>Sign in</Button>}
+        {mode === "free" && <Button size="small" variant="outlined" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} onClick={signOutFree}>Sign out</Button>}
+        {mode === "main" && <Button size="small" variant="contained" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} href="/home">Open BizBooks</Button>}
       </Box>
 
       {/* Hero */}
