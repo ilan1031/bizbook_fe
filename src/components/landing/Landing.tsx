@@ -111,7 +111,60 @@ function Nav() {
   );
 }
 
+// Numbers that count up when the picture scrolls into view, then keep breathing a
+// little, so the dashboard looks live. Still numbers for people who ask for less motion.
+function useCountUp(target: number, run: boolean) {
+  const [value, setValue] = useState(target);
+  useEffect(() => {
+    if (!run || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let raf = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+    const tween = (from: number, to: number, ms: number, done?: () => void) => {
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - t0) / ms);
+        setValue(Math.round(from + (to - from) * ease(k)));
+        if (k < 1) raf = requestAnimationFrame(step);
+        else done?.();
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const refresh = () => {
+      timer = setTimeout(() => tween(Math.round(target * 0.97), target, 1600, refresh), 6000);
+    };
+    tween(0, target, 1600, refresh);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [target, run]);
+  return value;
+}
+
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+function Stat({ icon, target, label, run }: { icon: "invoice" | "bank" | "file"; target: number; label: string; run: boolean }) {
+  const value = useCountUp(target, run);
+  return (
+    <div className={s.appStat}>
+      <span className={s.appStatIcon}>
+        <Icon name={icon} size={18} />
+      </span>
+      <span>
+        <b>{inr(value)}</b>
+        <small>{label}</small>
+      </span>
+    </div>
+  );
+}
+
+const GREEN_PATH = "M0 70 C40 60 60 120 100 110 S150 40 190 45 240 10 260 30 290 80 300 70";
+
 // A drawn picture of the BizBooks dashboard (sample figures) in a browser frame.
+// It scales with its frame at every width and moves: numbers count up, the cash
+// flow line draws itself with a marker riding along it, the status rings breathe
+// and the menu highlight steps down the sidebar.
 function HeroMock() {
   const side = [
     ["dashboard", "Dashboard"],
@@ -123,12 +176,45 @@ function HeroMock() {
     ["chart", "Reports"],
   ] as const;
   const stats = [
-    ["invoice", "₹4,82,500", "Sales this month"],
-    ["bank", "₹1,26,300", "Receivables due"],
-    ["file", "₹38,940", "GST payable"],
+    ["invoice", 482500, "Sales this month"],
+    ["bank", 126300, "Receivables due"],
+    ["file", 38940, "GST payable"],
   ] as const;
+
+  const root = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  const [active, setActive] = useState(0);
+  const calm = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return undefined;
+    if (!("IntersectionObserver" in window)) {
+      setSeen(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!seen || calm) return undefined;
+    const id = setInterval(() => setActive((a) => (a + 1) % side.length), 2400);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seen, calm]);
+
   return (
-    <div className={s.browser}>
+    <div className={s.browser} ref={root}>
       <div className={s.browserBar}>
         <span className={s.dots}>
           <i />
@@ -138,14 +224,14 @@ function HeroMock() {
         <span className={s.url}>BizBooks · Dashboard</span>
         <span className={s.sample}>Sample data</span>
       </div>
-      <div className={s.app}>
+      <div className={cx(s.app, seen && s.drawn)}>
         <aside className={s.appSide}>
           <div className={s.appBrand}>
             <LogoMark size={26} />
             <span>BizBooks</span>
           </div>
           {side.map(([icon, label], i) => (
-            <div key={label} className={cx(s.appNav, i === 0 && s.appNavActive)}>
+            <div key={label} className={cx(s.appNav, i === active && s.appNavActive)}>
               <Icon name={icon} size={18} />
               {label}
             </div>
@@ -153,16 +239,8 @@ function HeroMock() {
         </aside>
         <div className={s.appMain}>
           <div className={s.appStats}>
-            {stats.map(([icon, value, label]) => (
-              <div key={label} className={s.appStat}>
-                <span className={s.appStatIcon}>
-                  <Icon name={icon} size={18} />
-                </span>
-                <span>
-                  <b>{value}</b>
-                  <small>{label}</small>
-                </span>
-              </div>
+            {stats.map(([icon, target, label]) => (
+              <Stat key={label} icon={icon} target={target} label={label} run={seen} />
             ))}
           </div>
           <div className={s.appCharts}>
@@ -179,13 +257,22 @@ function HeroMock() {
               <p className={s.appCardTitle}>Cash flow</p>
               <svg viewBox="0 0 300 140" className={s.lineChart} aria-hidden="true">
                 <line x1="0" y1="45" x2="300" y2="45" className={s.gridLine} />
-                <path d="M0 90 C30 20 60 10 90 60 S140 130 170 80 220 20 250 60 290 120 300 110" className={s.lineGrey} />
-                <path d="M0 70 C40 60 60 120 100 110 S150 40 190 45 240 10 260 30 290 80 300 70" className={s.lineGreen} />
-                <circle cx="190" cy="45" r="5" className={s.dot} />
+                <path
+                  pathLength={1}
+                  d="M0 90 C30 20 60 10 90 60 S140 130 170 80 220 20 250 60 290 120 300 110"
+                  className={s.lineGrey}
+                />
+                <path pathLength={1} d={GREEN_PATH} className={s.lineGreen} />
+                {/* The marker (and its ₹ chip) rides along the green line. */}
+                <g transform={calm || !seen ? "translate(190 45)" : undefined}>
+                  {!calm && seen && <animateMotion dur="9s" repeatCount="indefinite" path={GREEN_PATH} rotate="0" />}
+                  <rect x="-24" y="-30" width="48" height="18" rx="9" className={s.chipBox} />
+                  <text x="0" y="-17.5" className={s.chipText}>
+                    ₹82K
+                  </text>
+                  <circle r="5" className={s.dot} />
+                </g>
               </svg>
-              <span className={s.chip} style={{ left: "58%", top: "18%" }}>
-                ₹82K
-              </span>
               <div className={s.days}>
                 {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
                   <span key={d}>{d}</span>
