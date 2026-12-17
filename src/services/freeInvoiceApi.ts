@@ -1,0 +1,76 @@
+// API client for the free invoice generator (/free-invoice). It has its own token key and its own
+// axios instance, so it never sends the main app's token and a refusal here never signs anyone out
+// of BizBooks.
+import axios from "axios";
+import config from "./config";
+
+export const FREE_TOKEN_KEY = "free_invoice_token";
+const BASE = `${config.apiBaseUrl}api/v1/free-invoice`;
+
+export type Usage = { email?: string; limit: number; used: number; remaining: number };
+export type ApiFailure = { message: string; code?: string; status?: number; me?: Usage };
+
+export const getFreeToken = (): string | null => {
+  try {
+    return localStorage.getItem(FREE_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+export const setFreeToken = (token: string | null) => {
+  try {
+    if (token) localStorage.setItem(FREE_TOKEN_KEY, token);
+    else localStorage.removeItem(FREE_TOKEN_KEY);
+  } catch {
+    // Storage blocked: the session lasts until the page is closed.
+  }
+};
+
+const call = async (method: "get" | "post" | "put" | "delete", path: string, data?: any, token?: string | null) => {
+  try {
+    const res = await axios({
+      method,
+      url: `${BASE}${path}`,
+      data,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      timeout: 30000,
+    });
+    return res.data;
+  } catch (e: any) {
+    const body = e?.response?.data || {};
+    const failure: ApiFailure = {
+      message: typeof body.message === "string" ? body.message : e?.response ? "Something went wrong. Please try again." : "The server can't be reached. Check your connection and try again.",
+      code: body.code,
+      status: e?.response?.status,
+      me: body.me,
+    };
+    throw failure;
+  }
+};
+
+const authed = (method: "get" | "post" | "put" | "delete", path: string, data?: any) => call(method, path, data, getFreeToken());
+
+export const freeSignup = (email: string, password: string, agreeToTerms: boolean) => call("post", "/signup", { email, password, agreeToTerms });
+export const freeLogin = (email: string, password: string) => call("post", "/login", { email, password });
+export const freeMe = (): Promise<{ me: Usage }> => authed("get", "/me");
+export const freeCreateInvoice = (data: any) => authed("post", "/invoices", { data });
+export const freeUpdateInvoice = (id: string, data: any) => authed("put", `/invoices/${id}`, { data });
+export const freeMarkDownload = (id: string): Promise<{ me: Usage }> => authed("post", `/invoices/${id}/download`);
+export const freeExport = () => authed("get", "/me/export");
+
+// Is the stored BizBooks token a live one? Plain request: a refusal here must not end the BizBooks session.
+export const mainTokenIsValid = async (): Promise<boolean> => {
+  let token: string | null = null;
+  try {
+    token = localStorage.getItem("token");
+  } catch {
+    return false;
+  }
+  if (!token) return false;
+  try {
+    const res = await axios.get(`${config.apiBaseUrl}api/v1/verify-token`, { headers: { Authorization: `Bearer ${token}` }, timeout: 15000 });
+    return res.status === 200;
+  } catch {
+    return false;
+  }
+};

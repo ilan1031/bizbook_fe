@@ -64,7 +64,9 @@ export default function RootLayout({ children }: any) {
     isPortal ||
     isLanding ||
     ["/organisation", "/organisation/organisationsetuppage", "/organisation/login", "/organization-list", "/team/accept-invite"].includes(pathname) ||
-    pathname.startsWith("/legal/");
+    pathname.startsWith("/legal/") ||
+    // The free invoice generator is a public, full-screen page of its own.
+    pathname === "/free-invoice";
   // How far the content area starts from the left edge of the window (0 below
   // 900px, where the sidebar is a slide-out menu). Bottom action bars
   // (position: fixed) use it so they end at the window's right edge.
@@ -136,7 +138,7 @@ export default function RootLayout({ children }: any) {
               <ViewAsBanner />
               <ServerActivity />
               {isPortal ? children : <AuthGuard>{children}</AuthGuard>}
-              {!pathname.startsWith("/legal/") && !isLanding && <PoweredBy />}
+              {!pathname.startsWith("/legal/") && !isLanding && pathname !== "/free-invoice" && <PoweredBy />}
             </SnackbarProvider>
           </Box>
         </Box>

@@ -16,9 +16,9 @@ const sessionRejected = (error) =>
   Boolean(error) && isSessionEndingResponse(error.httpStatus, error);
 
 // "/" is the public landing page; a signed-in user who opens it is sent to their first page.
-const PUBLIC_ROUTES = ["/", "/organisation", "/organisation/login", "/team/accept-invite", "/legal/terms", "/legal/privacy"];
+const PUBLIC_ROUTES = ["/", "/organisation", "/organisation/login", "/team/accept-invite", "/legal/terms", "/legal/privacy", "/free-invoice"];
 // Pages anyone may open, signed in or not (a signed-in person can still follow an invite link).
-const OPEN_TO_ANYONE = ["/team/accept-invite", "/legal/terms", "/legal/privacy"];
+const OPEN_TO_ANYONE = ["/team/accept-invite", "/legal/terms", "/legal/privacy", "/free-invoice"];
 
 function Notice({ icon: Icon, title, text, action }: any) {
   return (
