@@ -46,18 +46,40 @@ export const endSession = (reason?: string) => {
 
 // A random id this browser keeps, sent on every request. The server approves a
 // device by this id rather than by IP address, which can change between
-// requests and used to sign people out right after signing in.
-export const deviceId = (): string => {
+// requests and used to sign people out right after signing in. A website cannot
+// read a device's MAC address (browsers don't expose it), so this id is what
+// identifies the browser. It is kept in two places, local storage and a cookie,
+// so losing one (a storage clean-up) doesn't make the same browser look new.
+const DEVICE_COOKIE = "bb_device";
+const readDeviceCookie = (): string => {
   try {
-    let id = localStorage.getItem("device_id");
-    if (!id) {
-      id = (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`).replace(/[^A-Za-z0-9-]/g, "");
-      localStorage.setItem("device_id", id);
-    }
-    return id;
+    const m = document.cookie.match(new RegExp(`(?:^|; )${DEVICE_COOKIE}=([A-Za-z0-9-]{16,64})`));
+    return m ? m[1] : "";
   } catch {
     return "";
   }
+};
+const writeDeviceCookie = (id: string) => {
+  try {
+    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${DEVICE_COOKIE}=${id}; Max-Age=63072000; Path=/; SameSite=Lax${secure}`;
+  } catch {
+    // Cookies can be blocked; the local copy still works.
+  }
+};
+export const deviceId = (): string => {
+  let id = "";
+  try {
+    id = localStorage.getItem("device_id") || readDeviceCookie();
+    if (!id) {
+      id = (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`).replace(/[^A-Za-z0-9-]/g, "");
+    }
+    localStorage.setItem("device_id", id);
+  } catch {
+    id = id || readDeviceCookie();
+  }
+  if (id && readDeviceCookie() !== id) writeDeviceCookie(id);
+  return id;
 };
 
 // Function to create Axios instances dynamically
