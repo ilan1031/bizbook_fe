@@ -494,6 +494,7 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import * as Yup from "yup"; // Import Yup
 import apiService, { SIGN_OUT_REASONS, signOutReason } from "../../../services/axiosService";
+import { takeAfterLogin } from "../../../services/afterLogin";
 import { useSnackbar } from "../../../components/SnackbarProvider";
 
 export default function ZohoApp(_props?: any) {
@@ -566,7 +567,8 @@ export default function ZohoApp(_props?: any) {
     else localStorage.removeItem("organization_id");
     showMessage(data.message || "Signed in", "success");
     // First sign-in: the user still has to create their company.
-    router.push(data.needs_org_setup ? "/organisation/organisationsetuppage" : "/home");
+    const back = takeAfterLogin();
+    router.push(data.needs_org_setup ? "/organisation/organisationsetuppage" : back || "/home");
   };
 
   const handleSubmit = async (e) => {

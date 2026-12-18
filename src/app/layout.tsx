@@ -63,7 +63,7 @@ export default function RootLayout({ children }: any) {
   const hideLayout =
     isPortal ||
     isLanding ||
-    ["/organisation", "/organisation/organisationsetuppage", "/organisation/login", "/organization-list", "/team/accept-invite"].includes(pathname) ||
+    ["/organisation", "/organisation/organisationsetuppage", "/organisation/login", "/organization-list", "/team/accept-invite", "/connect-app"].includes(pathname) ||
     pathname.startsWith("/legal/") ||
     // The free invoice generator is a public, full-screen page of its own.
     pathname === "/free-invoice";

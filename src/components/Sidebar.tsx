@@ -1021,6 +1021,8 @@ const Sidebar = ({ collapsed, toggleSidebar }: any) => {
             renderMenuItem("/settings/webhooks", "Webhooks", SettingsOutlinedIcon)}
           {perms?.canAccessPath("/settings/apikeys") &&
             renderMenuItem("/settings/apikeys", "API Keys", SettingsOutlinedIcon)}
+          {perms?.canAccessPath("/settings/connected-apps") &&
+            renderMenuItem("/settings/connected-apps", "Connected Apps", SettingsOutlinedIcon)}
           {perms?.canAccessPath("/settings/customfields") &&
             renderMenuItem("/settings/customfields", "Custom Fields", SettingsOutlinedIcon)}
 
