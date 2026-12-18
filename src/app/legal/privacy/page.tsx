@@ -8,7 +8,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="19 November 2026"
+      updated="18 December 2026"
       intro="This policy explains what personal data BizBooks (provided by Abielan Tech) collects, why, who sees it and how long it is kept. It follows India's Digital Personal Data Protection Act, 2023. For the business records you enter about your own customers, vendors and employees, you decide what to enter and we process it on your behalf."
       sections={[
         { heading: "What we collect", body: [
@@ -24,6 +24,11 @@ export default function PrivacyPage() {
           "Our platform administrator can open an organisation's records for support and safety; each such access is logged.",
           "Service providers that run BizBooks for us: our database host (MongoDB Atlas), file storage (ImageKit), email delivery (Brevo or Resend) and application hosting (Render). They process data only to provide those services.",
           "Authorities, where the law requires it.",
+        ] },
+        { heading: "Connecting AI assistants", body: [
+          "You can let an AI assistant, such as Claude, ChatGPT or Gemini, work with your BizBooks account. This is off unless it has been enabled for your account and you choose to connect an app.",
+          "When you connect an app you pick one organisation and whether it may only read or may also create draft documents. To answer your requests, the app receives the information it looks up, for example your business details, customers, vendors, items and documents. That information is then handled by the company that runs the assistant, under its own terms and privacy policy.",
+          "We keep the name of the app, when you connected it, when it was last used, and a record of the documents it created. You can disconnect an app at any time in Settings > Connected Apps.",
         ] },
         { heading: "How it is protected", body: [
           "Connections are encrypted. Passwords are hashed. Every sign-in needs an emailed one-time code and an approved device. Access is checked on our servers for every request, files are served only through short-lived private links, and repeated wrong passwords lock the sign-in. No system is perfectly secure; if a breach affects your personal data we will tell you and the authorities as the law requires.",
