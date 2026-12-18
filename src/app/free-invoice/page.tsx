@@ -11,7 +11,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import { validate } from "../../utils/fieldRules";
 import {
-  ApiFailure, Usage, freeCreateInvoice, freeExport, freeMarkDownload, freeMe, freeUpdateInvoice, getFreeToken, mainTokenIsValid, setFreeToken,
+  ApiFailure, Usage, freeCreateInvoice, freeExport, freeMarkDownload, freeMe, freeUpdateInvoice, getFreeToken, bizTokenIsValid, setBizToken, setFreeToken,
 } from "../../services/freeInvoiceApi";
 import InvoiceDocument, { DOC_WIDTH } from "./InvoiceDocument";
 import AuthDialog from "./AuthDialog";
@@ -149,7 +149,7 @@ export default function FreeInvoicePage() {
   // ----- who is here: a BizBooks user (no limit), a free account, or a visitor -----
   useEffect(() => {
     (async () => {
-      if (await mainTokenIsValid()) return setMode("main");
+      if (await bizTokenIsValid()) return setMode("main");
       if (getFreeToken()) {
         try {
           const r = await freeMe();
@@ -193,6 +193,7 @@ export default function FreeInvoicePage() {
 
   const signOutFree = () => {
     setFreeToken(null);
+    setBizToken(null);
     setUsage(null);
     setMode("visitor");
     setStep(1);
@@ -487,8 +488,8 @@ export default function FreeInvoicePage() {
         <Box sx={{ flex: 1 }} />
         {pill && <Chip label={pill} size="small" sx={{ bgcolor: "#EAF5EA", color: GREEN, fontWeight: 700, border: "1px solid #CDE6CD", maxWidth: { xs: 150, sm: "none" }, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }} />}
         {mode === "visitor" && <Button size="small" variant="contained" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} onClick={() => { setPending(null); setAuthOpen(true); }}>Sign in</Button>}
-        {mode === "free" && <Button size="small" variant="outlined" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} onClick={signOutFree}>Sign out</Button>}
-        {mode === "main" && <Button size="small" variant="contained" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} href="/home">Open BizBooks</Button>}
+        {(mode === "free" || mode === "main") && <Button size="small" variant="outlined" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} onClick={signOutFree}>Sign out</Button>}
+        
       </Box>
 
       {/* Hero */}

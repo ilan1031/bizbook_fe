@@ -3,6 +3,7 @@
 // of BizBooks.
 import axios from "axios";
 import config from "./config";
+import { deviceId } from "./axiosService";
 
 export const FREE_TOKEN_KEY = "free_invoice_token";
 const BASE = `${config.apiBaseUrl}api/v1/free-invoice`;
@@ -58,17 +59,49 @@ export const freeUpdateInvoice = (id: string, data: any) => authed("put", `/invo
 export const freeMarkDownload = (id: string): Promise<{ me: Usage }> => authed("post", `/invoices/${id}/download`);
 export const freeExport = () => authed("get", "/me/export");
 
-// Is the stored BizBooks token a live one? Plain request: a refusal here must not end the BizBooks session.
-export const mainTokenIsValid = async (): Promise<boolean> => {
-  let token: string | null = null;
+// BizBooks users sign in on this page with their usual email/mobile and password, but this page keeps
+// its own session: the token is stored under its own key and is never the app's "token", so signing in
+// or out here never touches the BizBooks app (and the other way round).
+export const BIZ_TOKEN_KEY = "free_invoice_biz_token";
+export const getBizToken = (): string | null => {
   try {
-    token = localStorage.getItem("token");
+    return localStorage.getItem(BIZ_TOKEN_KEY);
   } catch {
-    return false;
+    return null;
   }
+};
+export const setBizToken = (token: string | null) => {
+  try {
+    if (token) localStorage.setItem(BIZ_TOKEN_KEY, token);
+    else localStorage.removeItem(BIZ_TOKEN_KEY);
+  } catch {
+    // Storage blocked: the session lasts until the page is closed.
+  }
+};
+
+const bizCall = async (path: string, data: any) => {
+  try {
+    const res = await axios.post(`${config.apiBaseUrl}${path}`, data, { headers: { "X-Device-Id": deviceId() }, timeout: 30000 });
+    return res.data;
+  } catch (e: any) {
+    const body = e?.response?.data || {};
+    const failure: ApiFailure = {
+      message: typeof body.message === "string" ? body.message : e?.response ? "Something went wrong. Please try again." : "The server can't be reached. Check your connection and try again.",
+      code: body.code,
+      status: e?.response?.status,
+    };
+    throw failure;
+  }
+};
+export const bizLogin = (email: string, password: string) => bizCall("api/v1/user/user-login", { email, password });
+export const bizVerifyOtp = (otp_session: string, otp: string) => bizCall("api/v1/user/verify-login-otp", { otp_session, otp });
+
+// Is this page's BizBooks sign-in still live? Plain request, so a refusal can't end any other session.
+export const bizTokenIsValid = async (): Promise<boolean> => {
+  const token = getBizToken();
   if (!token) return false;
   try {
-    const res = await axios.get(`${config.apiBaseUrl}api/v1/verify-token`, { headers: { Authorization: `Bearer ${token}` }, timeout: 15000 });
+    const res = await axios.get(`${config.apiBaseUrl}api/v1/verify-token`, { headers: { Authorization: `Bearer ${token}`, "X-Device-Id": deviceId() }, timeout: 15000 });
     return res.status === 200;
   } catch {
     return false;

@@ -1,9 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import { Alert, Box, Button, Checkbox, Dialog, DialogContent, FormControlLabel, Link as MuiLink, Tab, Tabs, TextField, Typography } from "@mui/material";
-import apiService from "../../services/axiosService";
 import f from "./freeInvoice.module.css";
-import { ApiFailure, Usage, freeLogin, freeSignup, setFreeToken } from "../../services/freeInvoiceApi";
+import { ApiFailure, Usage, bizLogin, bizVerifyOtp, freeLogin, freeSignup, setBizToken, setFreeToken } from "../../services/freeInvoiceApi";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -21,10 +20,9 @@ export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSigned
 
   // Sign in with a BizBooks account (same service as the BizBooks sign-in page, including its code step).
   const finishBiz = (data: any) => {
-    localStorage.setItem("user_name", data.user?.comp_name || data.user?.email || "");
-    localStorage.setItem("token", data.token);
-    if (data.ORG_ID) localStorage.setItem("organization_id", data.ORG_ID);
-    else localStorage.removeItem("organization_id");
+    // Kept apart from the BizBooks app's own sign-in: this page has its own session.
+    setBizToken(data.token);
+    setFreeToken(null);
     setPassword("");
     setCode("");
     setOtp(null);
@@ -41,8 +39,8 @@ export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSigned
     setBusy(true);
     try {
       if (otp) {
-        const r = await apiService({ method: "POST", url: "/api/v1/user/verify-login-otp", data: { otp_session: otp.session, otp: code } });
-        return finishBiz(r.data);
+        const r = await bizVerifyOtp(otp.session, code);
+        return finishBiz(r);
       }
       let freeError = "Email or password is not right.";
       if (EMAIL_RE.test(id)) {
@@ -60,13 +58,11 @@ export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSigned
       }
       // Not a free account: try the BizBooks account.
       try {
-        // A leftover expired token would make a wrong password look like an ended session.
-        localStorage.removeItem("token");
-        const r = await apiService({ method: "POST", url: "/api/v1/user/user-login", data: { email: id, password } });
-        if (r.data?.otp_required) {
-          setOtp({ session: r.data.otp_session, text: r.data.message || `Enter the 6-digit code sent ${r.data.sent_to ? `to ${r.data.sent_to}` : "to you"}.` });
+        const r = await bizLogin(id, password);
+        if (r?.otp_required) {
+          setOtp({ session: r.otp_session, text: r.message || `Enter the 6-digit code sent ${r.sent_to ? `to ${r.sent_to}` : "to you"}.` });
           setCode("");
-        } else finishBiz(r.data);
+        } else finishBiz(r);
       } catch (err: any) {
         if (["OTP_EXPIRED", "OTP_INVALID", "IP_LIMIT_REACHED"].includes(err?.code)) setOtp(null);
         setError(specific(err) ? err.message : freeError);
@@ -140,7 +136,7 @@ export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSigned
         </Box>
         <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 2 }}>
           {tab === "in"
-            ? "Already use BizBooks? Sign in with the same email or mobile and password: no sign-up needed, no invoice limit, and nothing here is saved to your books."
+            ? "Already use BizBooks? Sign in with the same email or mobile and password: no sign-up needed and no invoice limit. This page keeps its own sign-in, separate from the BizBooks app, and nothing here is saved to your books."
             : "A free account can create and download 3 invoices. Already use BizBooks? Use the Sign in tab with your BizBooks login: no sign-up and no limit."}
         </Typography>
         <Box sx={{ textAlign: "center", mt: 1 }}>
