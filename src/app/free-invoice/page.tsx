@@ -15,6 +15,8 @@ import {
 } from "../../services/freeInvoiceApi";
 import InvoiceDocument, { DOC_WIDTH } from "./InvoiceDocument";
 import AuthDialog from "./AuthDialog";
+import f from "./freeInvoice.module.css";
+import { LogoMark } from "../../components/landing/Icons";
 import {
   COLORS, GST_RATES, Invoice, MAX_EXTRA, MAX_LINES, Party, STATES, amountInWords, emptyLine, newInvoice, reviveInvoice, rupees, taxKind, totals,
 } from "./invoiceCalc";
@@ -306,6 +308,15 @@ export default function FreeInvoicePage() {
     if (a) setTimeout(() => perform(a, "free"), 0);
   };
 
+  // A BizBooks user signed in from the dialog: no limit, nothing saved to their books.
+  const bizbooksSignedIn = () => {
+    setMode("main");
+    setAuthOpen(false);
+    const a = pending;
+    setPending(null);
+    if (a) setTimeout(() => perform(a, "main"), 0);
+  };
+
   const startNew = () => {
     if (!window.confirm("Start a new, empty invoice? The current form will be cleared.")) return;
     setInv(newInvoice());
@@ -463,10 +474,10 @@ export default function FreeInvoicePage() {
   );
 
   return (
-    <Box sx={{ bgcolor: "#fff", minHeight: "100vh" }}>
+    <Box className={f.root} sx={{ bgcolor: "#fff", minHeight: "100vh" }}>
       <Box component="header" sx={{ bgcolor: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)", borderBottom: "1px solid #E3EEE3", boxShadow: "0 2px 12px rgba(24,124,25,.08)", px: { xs: 1.5, md: 4 }, py: 1, display: "flex", alignItems: "center", gap: { xs: 1, md: 2 }, position: "sticky", top: 0, zIndex: 10 }}>
-        <MuiLink href="/" underline="none" sx={{ display: "flex", alignItems: "center", gap: 1, color: "#14301A", fontWeight: 800, fontSize: 20 }}>
-          <Box sx={{ width: 34, height: 34, borderRadius: 1.5, display: "grid", placeItems: "center", color: "#fff", fontWeight: 800, fontSize: 18, background: "linear-gradient(135deg, #0C4A0E, #3FA34D)", boxShadow: "0 3px 8px rgba(24,124,25,.35)" }}>B</Box>
+        <MuiLink href="/" underline="none" aria-label="BizBooks home" className={f.heading} sx={{ display: "flex", alignItems: "center", gap: 1.25, color: "#1E293B", fontSize: 24 }}>
+          <LogoMark size={36} />
           BizBooks
         </MuiLink>
         <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 0.5, ml: 2, fontSize: 14, fontWeight: 600 }}>
@@ -490,7 +501,7 @@ export default function FreeInvoicePage() {
         <Box sx={{ position: "relative", maxWidth: 1120, mx: "auto", display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.1fr 0.9fr" }, gap: { xs: 4, md: 6 }, alignItems: "center" }}>
           <Box sx={{ textAlign: { xs: "center", md: "left" } }}>
             <Chip label="100% free · no card needed" size="small" sx={{ bgcolor: "rgba(255,255,255,.18)", color: "#fff", fontWeight: 600, mb: 2 }} />
-            <Typography component="h1" sx={{ fontSize: { xs: 30, md: 46 }, fontWeight: 800, lineHeight: 1.12 }}>
+            <Typography component="h1" className={f.heading} sx={{ fontSize: { xs: 32, md: 50 }, fontWeight: 800, lineHeight: 1.12 }}>
               Create GST invoices <Box component="span" sx={{ color: "#C4ED53" }}>online, free</Box>
             </Typography>
             <Typography sx={{ fontSize: { xs: 15, md: 18 }, opacity: 0.95, maxWidth: 560, mt: 2, mx: { xs: "auto", md: 0 } }}>
@@ -539,7 +550,7 @@ export default function FreeInvoicePage() {
       </Box>
 
       <Box ref={formTop} sx={{ maxWidth: 1120, mx: "auto", px: { xs: 1.5, md: 3 }, py: { xs: 3, md: 4 }, scrollMarginTop: 70 }}>
-        <Typography component="h2" sx={{ textAlign: "center", fontSize: { xs: 20, md: 26 }, fontWeight: 600, mb: 2 }}>Invoice generator <Typography component="span" sx={{ color: "text.secondary", fontSize: { xs: 14, md: 18 }, fontWeight: 400 }}>(add details, choose a look, download)</Typography></Typography>
+        <Typography component="h2" className={f.heading} sx={{ textAlign: "center", fontSize: { xs: 22, md: 30 }, fontWeight: 600, mb: 2 }}>Invoice generator <Typography component="span" sx={{ color: "text.secondary", fontSize: { xs: 14, md: 18 }, fontWeight: 400 }}>(add details, choose a look, download)</Typography></Typography>
         {stepper}
 
         {mode === "free" && usage && usage.remaining === 0 && !serverCounted && (
@@ -723,7 +734,7 @@ export default function FreeInvoicePage() {
         </Box>
       </Box>
 
-      <AuthDialog open={authOpen} onClose={() => { setAuthOpen(false); setPending(null); }} onSignedIn={signedIn} />
+      <AuthDialog open={authOpen} onClose={() => { setAuthOpen(false); setPending(null); }} onSignedIn={signedIn} onBizBooksSignedIn={bizbooksSignedIn} />
 
       <Dialog open={limitOpen} onClose={() => setLimitOpen(false)} fullWidth maxWidth="xs">
         <DialogTitle>You've used your 3 free invoices</DialogTitle>
