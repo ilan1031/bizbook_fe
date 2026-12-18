@@ -1,12 +1,27 @@
 import LandingEntry from "../components/landing/LandingEntry";
+import { ORGANIZATION, SITE_URL, jsonLd, pageMetadata } from "./seo";
 
 // The public landing page. Signed-in users are sent on to their first page by AuthGuard.
-export const metadata = {
-  title: "BizBooks · GST-ready accounting for MSMEs",
-  description:
-    "GST invoices, quotes, purchases, inventory, banking, payroll with PF/ESI/PT, GST returns, e-invoice and e-way bill files in one place.",
-};
+const DESCRIPTION =
+  "GST accounting software for Indian MSMEs: invoices, quotations, purchases, inventory, banking, payroll, GST returns, e-invoice and e-way bill files. Includes a free invoice generator.";
+
+export const metadata = pageMetadata("/", "BizBooks | GST Accounting & Invoicing Software for Indian Businesses", DESCRIPTION, [
+  "GST accounting software",
+  "GST invoice software India",
+  "free invoice generator",
+  "quotation maker",
+]);
+
+const STRUCTURED = jsonLd([
+  ORGANIZATION,
+  { "@type": "SoftwareApplication", name: "BizBooks", url: `${SITE_URL}/`, description: DESCRIPTION, applicationCategory: "BusinessApplication", operatingSystem: "Any (web browser)", publisher: { "@id": ORGANIZATION["@id"] } },
+]);
 
 export default function Home() {
-  return <LandingEntry />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED }} />
+      <LandingEntry />
+    </>
+  );
 }

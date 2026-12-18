@@ -30,3 +30,72 @@
   font-weight: 500;
   letter-spacing: -0.5px;
 }
+
+/* "How it works" and FAQ text under the generator. */
+.info {
+  margin-top: 56px;
+  color: #1e293b;
+  line-height: 1.7;
+}
+.info section + section {
+  margin-top: 40px;
+}
+.info h2:not(#_) {
+  font-family: "FreeInvOutfit", "Outfit", system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.3;
+  margin: 0 0 16px;
+}
+.info h3 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.info p {
+  margin: 0;
+  font-size: 15px;
+  color: #475569;
+}
+.info a {
+  color: #187c19;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+}
+.steps li {
+  counter-increment: step;
+  background: #f3f8f3;
+  border-radius: 12px;
+  padding: 18px;
+}
+.steps li::before {
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #187c19;
+  color: #fff;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.info details {
+  border: 1px solid #e3e8e3;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+.info summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.info details p {
+  margin-top: 8px;
+}

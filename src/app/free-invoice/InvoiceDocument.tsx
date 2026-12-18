@@ -79,7 +79,7 @@ const InvoiceDocument = React.forwardRef<HTMLDivElement, { invoice: Invoice }>(f
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: minimal ? 26 : 30, fontWeight: minimal ? 400 : 700, textTransform: "uppercase", letterSpacing: minimal ? 4 : 1, color }}>{d.title || "Invoice"}</div>
             <div style={{ fontSize: 12, marginTop: 6, color: "#444", lineHeight: 1.6 }}>
-              {d.invoiceNumber && <div>Invoice no: <b>{d.invoiceNumber}</b></div>}
+              {d.invoiceNumber && <div>{/quot|estimate/i.test(d.title || "") ? "Quotation" : "Invoice"} no: <b>{d.invoiceNumber}</b></div>}
               {d.invoiceDate && <div>Date: {niceDate(d.invoiceDate)}</div>}
               {d.dueDate && <div>Due date: {niceDate(d.dueDate)}</div>}
             </div>
