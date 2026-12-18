@@ -5,12 +5,15 @@ import { ORGANIZATION, SITE_URL, jsonLd, pageMetadata } from "./seo";
 const DESCRIPTION =
   "GST accounting software for Indian MSMEs: invoices, quotations, purchases, inventory, banking, payroll, GST returns, e-invoice and e-way bill files. Includes a free invoice generator.";
 
-export const metadata = pageMetadata("/", "BizBooks | GST Accounting & Invoicing Software for Indian Businesses", DESCRIPTION, [
+const page = pageMetadata("/", "BizBooks | GST Accounting & Invoicing Software for Indian Businesses", DESCRIPTION, [
   "GST accounting software",
   "GST invoice software India",
   "free invoice generator",
   "quotation maker",
 ]);
+
+// Proves ownership of the site to Google Search Console; removing it un-verifies the property.
+export const metadata = { ...page, verification: { google: "RnB8oLBQtZh7BQn7nxJYbvp7Blsrx8Fq1BYlQX6U81o" } };
 
 const STRUCTURED = jsonLd([
   ORGANIZATION,
