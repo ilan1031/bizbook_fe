@@ -57,6 +57,10 @@ export const freeMe = (): Promise<{ me: Usage }> => authed("get", "/me");
 export const freeCreateInvoice = (data: any) => authed("post", "/invoices", { data });
 export const freeUpdateInvoice = (id: string, data: any) => authed("put", `/invoices/${id}`, { data });
 export const freeMarkDownload = (id: string): Promise<{ me: Usage }> => authed("post", `/invoices/${id}/download`);
+export type SavedInvoice = { id: string; number: string; client_name: string; total_paise: number; counted: boolean; created_at: string; updated_at: string };
+export const freeListInvoices = (): Promise<{ invoices: SavedInvoice[] }> => authed("get", "/invoices");
+export const freeGetInvoice = (id: string): Promise<{ invoice: SavedInvoice & { data: any } }> => authed("get", `/invoices/${id}`);
+export const freeDeleteInvoice = (id: string): Promise<{ me: Usage }> => authed("delete", `/invoices/${id}`);
 export const freeExport = () => authed("get", "/me/export");
 
 // BizBooks users sign in on this page with their usual email/mobile and password, but this page keeps

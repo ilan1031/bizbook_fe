@@ -11,7 +11,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import { validate } from "../../utils/fieldRules";
 import {
-  ApiFailure, Usage, freeCreateInvoice, freeExport, freeMarkDownload, freeMe, freeUpdateInvoice, getFreeToken, bizTokenIsValid, setBizToken, setFreeToken,
+  ApiFailure, SavedInvoice, Usage, freeCreateInvoice, freeDeleteInvoice, freeGetInvoice, freeListInvoices, freeExport, freeMarkDownload, freeMe, freeUpdateInvoice, getFreeToken, bizTokenIsValid, setBizToken, setFreeToken,
 } from "../../services/freeInvoiceApi";
 import InvoiceDocument, { DOC_WIDTH } from "./InvoiceDocument";
 import AuthDialog from "./AuthDialog";
@@ -29,7 +29,7 @@ const GREEN = "#187C19";
 const SOFT = "#F3F8F3";
 
 type Mode = "loading" | "visitor" | "free" | "main";
-type Action = "preview" | "download";
+type Action = "preview" | "download" | "save";
 
 // What each text box is checked against (the same rules the server applies).
 const KIND_OF: Record<string, string> = { gstin: "gstin", pan: "pan", email: "email", phone: "phone", pincode: "pincode", ifsc: "ifsc", accountNumber: "account_number", upi: "upi", hsn: "hsn" };
@@ -106,6 +106,8 @@ export default function FreeInvoicePage() {
   const [pending, setPending] = useState<Action | null>(null);
   const [limitOpen, setLimitOpen] = useState(false);
   const [pdfJob, setPdfJob] = useState(false);
+  const [saved, setSaved] = useState<SavedInvoice[]>([]);
+  const [autoDl, setAutoDl] = useState("");
   const [busy, setBusy] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [toast, setToast] = useState<{ text: string; severity: "error" | "success" | "info" } | null>(null);
@@ -229,6 +231,58 @@ export default function FreeInvoicePage() {
   const fail = (e: any) => setToast({ text: (e as ApiFailure)?.message || "Something went wrong. Please try again.", severity: "error" });
   const toTop = () => setTimeout(() => formTop.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
 
+  const loadSaved = useCallback(async () => {
+    try {
+      setSaved((await freeListInvoices()).invoices);
+    } catch (e) {
+      if ((e as ApiFailure).status === 401) { setFreeToken(null); setMode("visitor"); }
+    }
+  }, []);
+  useEffect(() => {
+    if (mode === "free") loadSaved();
+    else setSaved([]);
+  }, [mode, loadSaved]);
+
+  // Open a saved invoice in the form and preview (and optionally download it right away).
+  const openSaved = async (id: string, download: boolean) => {
+    setBusy(true);
+    try {
+      const r = await freeGetInvoice(id);
+      const revived = reviveInvoice(r.invoice.data);
+      setInv(revived);
+      setServerId(id);
+      setSavedSig(JSON.stringify(revived));
+      setServerCounted(!!r.invoice.counted);
+      setShowErrors(false);
+      setStep(2);
+      toTop();
+      if (download) setAutoDl(id);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+  useEffect(() => {
+    if (autoDl && serverId === autoDl && savedSig) {
+      setAutoDl("");
+      perform("download", "free");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoDl, serverId, savedSig]);
+
+  const deleteSaved = async (s: SavedInvoice) => {
+    if (!window.confirm(`Delete invoice ${s.number || ""}?${s.counted ? " It has already used one of your free invoices, and deleting it will not give that back." : ""}`)) return;
+    try {
+      const r = await freeDeleteInvoice(s.id);
+      setUsage(r.me);
+      if (s.id === serverId) { setServerId(""); setSavedSig(""); setServerCounted(false); }
+      await loadSaved();
+    } catch (e) {
+      fail(e);
+    }
+  };
+
   const perform = async (action: Action, m: Mode) => {
     if (problems.length || formatProblems.length) {
       setShowErrors(true);
@@ -236,6 +290,7 @@ export default function FreeInvoicePage() {
       setToast({ text: problemText, severity: "error" });
       return;
     }
+    if (action === "save" && m !== "free") return;
     if (action === "preview") {
       setStep(2);
       toTop();
@@ -244,7 +299,7 @@ export default function FreeInvoicePage() {
     setBusy(true);
     try {
       if (m === "free") {
-        if (usage && usage.remaining === 0 && !serverCounted) {
+        if (action === "download" && usage && usage.remaining === 0 && !serverCounted) {
           setLimitOpen(true);
           return;
         }
@@ -266,9 +321,15 @@ export default function FreeInvoicePage() {
           setSavedSig(sig);
           setServerCounted(false);
         }
+        if (action === "save") {
+          await loadSaved();
+          setToast({ text: "Saved to My invoices. You can open and download it any time.", severity: "success" });
+          return;
+        }
         const r = await freeMarkDownload(id);
         setUsage(r.me);
         setServerCounted(true);
+        loadSaved();
       }
       await makePdf();
     } catch (e) {
@@ -297,6 +358,7 @@ export default function FreeInvoicePage() {
       setAuthOpen(true);
       return;
     }
+    if (action === "save" && mode !== "free") return;
     perform(action, mode);
   };
 
@@ -315,7 +377,7 @@ export default function FreeInvoicePage() {
     setAuthOpen(false);
     const a = pending;
     setPending(null);
-    if (a) setTimeout(() => perform(a, "main"), 0);
+    if (a && a !== "save") setTimeout(() => perform(a, "main"), 0);
   };
 
   const startNew = () => {
@@ -684,6 +746,7 @@ export default function FreeInvoicePage() {
             <Box sx={{ textAlign: "center", mt: 3 }}>
               <Button variant="contained" size="large" disabled={mode === "loading"} onClick={() => gate("preview")} sx={{ minWidth: 260, fontWeight: 700 }}>Continue: preview &amp; download</Button>
               {mode === "visitor" && <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 1 }}><LockOutlinedIcon sx={{ fontSize: 13, verticalAlign: "-2px" }} /> You'll be asked to sign in or create a free account (email and password only).</Typography>}
+              {mode !== "main" && <Box><Button variant="outlined" sx={{ mt: 1.5, minWidth: 260, fontWeight: 700 }} disabled={busy || mode === "loading"} onClick={() => gate("save")}>Save invoice</Button></Box>}
               <Box><Button size="small" sx={{ mt: 1 }} onClick={startNew}>Start a new invoice</Button></Box>
             </Box>
           </Box>
@@ -715,10 +778,39 @@ export default function FreeInvoicePage() {
                   <Button variant="contained" size="large" disabled={busy || mode === "loading"} onClick={() => gate("download")} sx={{ fontWeight: 700 }}>{busy ? "Preparing…" : "Download PDF"}</Button>
                   {mode === "free" && usage && <Typography sx={{ fontSize: 12, color: "text.secondary" }}>The first download of an invoice uses one of your free invoices ({usage.remaining} of {usage.limit} left). Editing and downloading the same invoice again is free.</Typography>}
                   {mode === "main" && <Typography sx={{ fontSize: 12, color: "text.secondary" }}>You're signed in to BizBooks: no limit. This invoice is not saved to your books.</Typography>}
+                  {mode !== "main" && <Button variant="outlined" disabled={busy || mode === "loading"} onClick={() => gate("save")} sx={{ fontWeight: 700 }}>Save invoice</Button>}
                   <Button onClick={() => { setStep(1); toTop(); }}>← Edit details</Button>
                 </Box>
               </Box>
             </Box>
+          </Box>
+        )}
+
+        {mode === "free" && (
+          <Box sx={{ mt: 4 }}>
+            <Typography component="h2" className={f.heading} sx={{ fontSize: { xs: 22, md: 28 }, mb: 0.5 }}>My invoices</Typography>
+            <Typography sx={{ fontSize: 13, color: "text.secondary", mb: 2 }}>Invoices you save or download are kept here, so you can open and download them again any time. Downloading an invoice again does not use another free invoice.</Typography>
+            {saved.length === 0 ? (
+              <Box sx={{ border: "1px dashed #BFD8BF", borderRadius: 2, p: 3, textAlign: "center", color: "text.secondary", fontSize: 14 }}>Nothing saved yet. Fill in the invoice above and press “Save invoice” or “Download PDF”.</Box>
+            ) : (
+              <Box sx={{ display: "grid", gap: 1.25 }}>
+                {saved.map((s) => (
+                  <Box key={s.id} sx={{ border: s.id === serverId ? "1.5px solid " + GREEN : "1px solid #E3E8E3", borderRadius: 2, p: 1.5, display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap", bgcolor: s.id === serverId ? "#F3F9F3" : "#fff" }}>
+                    <Box sx={{ flex: "1 1 200px", minWidth: 0 }}>
+                      <Typography sx={{ fontWeight: 700, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.number || "Invoice"}{s.client_name ? ` · ${s.client_name}` : ""}</Typography>
+                      <Typography sx={{ fontSize: 12, color: "text.secondary" }}>Updated {new Date(s.updated_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</Typography>
+                    </Box>
+                    <Typography sx={{ fontWeight: 700 }}>{rupees(s.total_paise)}</Typography>
+                    <Chip size="small" label={s.counted ? "Downloaded" : "Saved"} sx={{ bgcolor: s.counted ? "#EAF5EA" : "#F1F3F1", color: s.counted ? GREEN : "#555", fontWeight: 600 }} />
+                    <Box sx={{ display: "flex", gap: 0.5, alignItems: "center" }}>
+                      <Button size="small" disabled={busy} onClick={() => openSaved(s.id, false)}>Open</Button>
+                      <Button size="small" variant="contained" disabled={busy} onClick={() => openSaved(s.id, true)}>Download</Button>
+                      <IconButton size="small" aria-label={`Delete invoice ${s.number}`} onClick={() => deleteSaved(s)}><DeleteOutlineIcon fontSize="small" /></IconButton>
+                    </Box>
+                  </Box>
+                ))}
+              </Box>
+            )}
           </Box>
         )}
 
