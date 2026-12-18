@@ -11,7 +11,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import { validate } from "../../utils/fieldRules";
 import {
-  ApiFailure, SavedInvoice, Usage, freeCreateInvoice, freeDeleteInvoice, freeGetInvoice, freeListInvoices, freeExport, freeMarkDownload, freeMe, freeUpdateInvoice, getFreeToken, bizTokenIsValid, setBizToken, setFreeToken,
+  ApiFailure, SavedInvoice, Usage, freeCreateInvoice, freeGetInvoice, freeListInvoices, freeExport, freeMarkDownload, freeMe, getFreeToken, bizTokenIsValid, setBizToken, setFreeToken,
 } from "../../services/freeInvoiceApi";
 import InvoiceDocument, { DOC_WIDTH } from "./InvoiceDocument";
 import AuthDialog from "./AuthDialog";
@@ -29,7 +29,7 @@ const GREEN = "#187C19";
 const SOFT = "#F3F8F3";
 
 type Mode = "loading" | "visitor" | "free" | "main";
-type Action = "preview" | "download" | "save";
+type Action = "preview" | "download";
 
 // What each text box is checked against (the same rules the server applies).
 const KIND_OF: Record<string, string> = { gstin: "gstin", pan: "pan", email: "email", phone: "phone", pincode: "pincode", ifsc: "ifsc", accountNumber: "account_number", upi: "upi", hsn: "hsn" };
@@ -196,6 +196,9 @@ export default function FreeInvoicePage() {
   const signOutFree = () => {
     setFreeToken(null);
     setBizToken(null);
+    setServerId("");
+    setSavedSig("");
+    setServerCounted(false);
     setUsage(null);
     setMode("visitor");
     setStep(1);
@@ -271,18 +274,6 @@ export default function FreeInvoicePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoDl, serverId, savedSig]);
 
-  const deleteSaved = async (s: SavedInvoice) => {
-    if (!window.confirm(`Delete invoice ${s.number || ""}?${s.counted ? " It has already used one of your free invoices, and deleting it will not give that back." : ""}`)) return;
-    try {
-      const r = await freeDeleteInvoice(s.id);
-      setUsage(r.me);
-      if (s.id === serverId) { setServerId(""); setSavedSig(""); setServerCounted(false); }
-      await loadSaved();
-    } catch (e) {
-      fail(e);
-    }
-  };
-
   const perform = async (action: Action, m: Mode) => {
     if (problems.length || formatProblems.length) {
       setShowErrors(true);
@@ -290,7 +281,6 @@ export default function FreeInvoicePage() {
       setToast({ text: problemText, severity: "error" });
       return;
     }
-    if (action === "save" && m !== "free") return;
     if (action === "preview") {
       setStep(2);
       toTop();
@@ -299,32 +289,18 @@ export default function FreeInvoicePage() {
     setBusy(true);
     try {
       if (m === "free") {
-        if (action === "download" && usage && usage.remaining === 0 && !serverCounted) {
+        if (usage && usage.remaining === 0 && !serverCounted) {
           setLimitOpen(true);
           return;
         }
-        const sig = JSON.stringify(inv);
+        // Free accounts can only create: the invoice is saved once, and never changed afterwards.
         let id = serverId;
-        if (id && sig !== savedSig) {
-          try {
-            await freeUpdateInvoice(id, inv);
-            setSavedSig(sig);
-          } catch (e) {
-            if ((e as ApiFailure).status !== 404) throw e;
-            id = "";
-          }
-        }
         if (!id) {
           const r = await freeCreateInvoice(inv);
           id = r.invoice.id;
           setServerId(id);
-          setSavedSig(sig);
+          setSavedSig(JSON.stringify(inv));
           setServerCounted(false);
-        }
-        if (action === "save") {
-          await loadSaved();
-          setToast({ text: "Saved to My invoices. You can open and download it any time.", severity: "success" });
-          return;
         }
         const r = await freeMarkDownload(id);
         setUsage(r.me);
@@ -358,7 +334,6 @@ export default function FreeInvoicePage() {
       setAuthOpen(true);
       return;
     }
-    if (action === "save" && mode !== "free") return;
     perform(action, mode);
   };
 
@@ -377,11 +352,11 @@ export default function FreeInvoicePage() {
     setAuthOpen(false);
     const a = pending;
     setPending(null);
-    if (a && a !== "save") setTimeout(() => perform(a, "main"), 0);
+    if (a) setTimeout(() => perform(a, "main"), 0);
   };
 
-  const startNew = () => {
-    if (!window.confirm("Start a new, empty invoice? The current form will be cleared.")) return;
+  const startNew = (skipConfirm?: boolean) => {
+    if (!skipConfirm && !window.confirm("Start a new, empty invoice? The current form will be cleared.")) return;
     setInv(newInvoice());
     setServerId("");
     setSavedSig("");
@@ -406,7 +381,9 @@ export default function FreeInvoicePage() {
   };
 
   // The preview is scaled to the width it has.
-  const previewVisible = step === 2 && (mode === "free" || mode === "main");
+  const locked = mode === "free" && !!serverId; // a saved invoice is never edited
+  const view = locked ? 2 : step;
+  const previewVisible = view === 2 && (mode === "free" || mode === "main");
   useEffect(() => {
     if (!previewVisible) return;
     const fit = () => setScale(Math.min(1, (previewWrap.current?.clientWidth || DOC_WIDTH) / DOC_WIDTH));
@@ -527,9 +504,9 @@ export default function FreeInvoicePage() {
       {[{ n: 1, label: "Add invoice details" }, { n: 2, label: "Design & download" }].map((s, i) => (
         <React.Fragment key={s.n}>
           {i > 0 && <Typography sx={{ color: "#999" }}>›</Typography>}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, opacity: step === s.n ? 1 : 0.55 }}>
-            <Box sx={{ width: 24, height: 24, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 700, bgcolor: step === s.n ? GREEN : "transparent", color: step === s.n ? "#fff" : "#555", border: step === s.n ? "none" : "1px solid #888" }}>{s.n}</Box>
-            <Typography sx={{ fontWeight: step === s.n ? 700 : 500, fontSize: 15 }}>{s.label}</Typography>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, opacity: view === s.n ? 1 : 0.55 }}>
+            <Box sx={{ width: 24, height: 24, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 700, bgcolor: view === s.n ? GREEN : "transparent", color: view === s.n ? "#fff" : "#555", border: view === s.n ? "none" : "1px solid #888" }}>{s.n}</Box>
+            <Typography sx={{ fontWeight: view === s.n ? 700 : 500, fontSize: 15 }}>{s.label}</Typography>
           </Box>
         </React.Fragment>
       ))}
@@ -622,7 +599,7 @@ export default function FreeInvoicePage() {
           </Alert>
         )}
 
-        {step === 1 && (
+        {view === 1 && (
           <Box sx={{ border: "1px solid #E3E8E3", borderRadius: 2, boxShadow: "0 2px 10px rgba(0,0,0,.05)", p: { xs: 1.5, sm: 3, md: 4 } }}>
             <Box sx={{ textAlign: "center", mb: 2 }}>
               <TextField variant="standard" value={inv.title} onChange={(e) => set("title", e.target.value)} inputProps={{ maxLength: 40, "aria-label": "Invoice title", style: { textAlign: "center", fontSize: 30, color: "#777" } }} sx={{ maxWidth: 360 }} />
@@ -746,13 +723,12 @@ export default function FreeInvoicePage() {
             <Box sx={{ textAlign: "center", mt: 3 }}>
               <Button variant="contained" size="large" disabled={mode === "loading"} onClick={() => gate("preview")} sx={{ minWidth: 260, fontWeight: 700 }}>Continue: preview &amp; download</Button>
               {mode === "visitor" && <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 1 }}><LockOutlinedIcon sx={{ fontSize: 13, verticalAlign: "-2px" }} /> You'll be asked to sign in or create a free account (email and password only).</Typography>}
-              {mode !== "main" && <Box><Button variant="outlined" sx={{ mt: 1.5, minWidth: 260, fontWeight: 700 }} disabled={busy || mode === "loading"} onClick={() => gate("save")}>Save invoice</Button></Box>}
-              <Box><Button size="small" sx={{ mt: 1 }} onClick={startNew}>Start a new invoice</Button></Box>
+              <Box><Button size="small" sx={{ mt: 1 }} onClick={() => startNew()}>Start a new invoice</Button></Box>
             </Box>
           </Box>
         )}
 
-        {step === 2 && (
+        {view === 2 && (
           <Box sx={{ border: "1px solid #E3E8E3", borderRadius: 2, boxShadow: "0 2px 10px rgba(0,0,0,.05)", p: { xs: 1.5, sm: 3 } }}>
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "minmax(0,1fr) 300px" }, gap: 3, alignItems: "start" }}>
               <Box ref={previewWrap} sx={{ bgcolor: "#EEF1EE", borderRadius: 2, p: { xs: 1, sm: 2 }, overflow: "hidden", minHeight: 300 }}>
@@ -776,10 +752,9 @@ export default function FreeInvoicePage() {
                 <DesignPicker inv={inv} set={set} />
                 <Box sx={{ display: "grid", gap: 1, borderTop: "1px solid #E3E8E3", pt: 2 }}>
                   <Button variant="contained" size="large" disabled={busy || mode === "loading"} onClick={() => gate("download")} sx={{ fontWeight: 700 }}>{busy ? "Preparing…" : "Download PDF"}</Button>
-                  {mode === "free" && usage && <Typography sx={{ fontSize: 12, color: "text.secondary" }}>The first download of an invoice uses one of your free invoices ({usage.remaining} of {usage.limit} left). Editing and downloading the same invoice again is free.</Typography>}
+                  {mode === "free" && usage && <Typography sx={{ fontSize: 12, color: "text.secondary" }}>The first download of an invoice uses one of your free invoices ({usage.remaining} of {usage.limit} left). Once downloaded, an invoice is saved and cannot be changed; downloading it again is free.</Typography>}
                   {mode === "main" && <Typography sx={{ fontSize: 12, color: "text.secondary" }}>You're signed in to BizBooks: no limit. This invoice is not saved to your books.</Typography>}
-                  {mode !== "main" && <Button variant="outlined" disabled={busy || mode === "loading"} onClick={() => gate("save")} sx={{ fontWeight: 700 }}>Save invoice</Button>}
-                  <Button onClick={() => { setStep(1); toTop(); }}>← Edit details</Button>
+                  {locked ? <Button onClick={() => startNew(true)}>+ Create a new invoice</Button> : <Button onClick={() => { setStep(1); toTop(); }}>← Edit details</Button>}
                 </Box>
               </Box>
             </Box>
@@ -789,9 +764,9 @@ export default function FreeInvoicePage() {
         {mode === "free" && (
           <Box sx={{ mt: 4 }}>
             <Typography component="h2" className={f.heading} sx={{ fontSize: { xs: 22, md: 28 }, mb: 0.5 }}>My invoices</Typography>
-            <Typography sx={{ fontSize: 13, color: "text.secondary", mb: 2 }}>Invoices you save or download are kept here, so you can open and download them again any time. Downloading an invoice again does not use another free invoice.</Typography>
+            <Typography sx={{ fontSize: 13, color: "text.secondary", mb: 2 }}>Invoices you download are kept here, so you can view and download them again any time. They cannot be edited or deleted, and downloading one again does not use another free invoice.</Typography>
             {saved.length === 0 ? (
-              <Box sx={{ border: "1px dashed #BFD8BF", borderRadius: 2, p: 3, textAlign: "center", color: "text.secondary", fontSize: 14 }}>Nothing saved yet. Fill in the invoice above and press “Save invoice” or “Download PDF”.</Box>
+              <Box sx={{ border: "1px dashed #BFD8BF", borderRadius: 2, p: 3, textAlign: "center", color: "text.secondary", fontSize: 14 }}>Nothing here yet. Fill in the invoice above and press “Download PDF”: it will be kept here.</Box>
             ) : (
               <Box sx={{ display: "grid", gap: 1.25 }}>
                 {saved.map((s) => (
@@ -803,9 +778,8 @@ export default function FreeInvoicePage() {
                     <Typography sx={{ fontWeight: 700 }}>{rupees(s.total_paise)}</Typography>
                     <Chip size="small" label={s.counted ? "Downloaded" : "Saved"} sx={{ bgcolor: s.counted ? "#EAF5EA" : "#F1F3F1", color: s.counted ? GREEN : "#555", fontWeight: 600 }} />
                     <Box sx={{ display: "flex", gap: 0.5, alignItems: "center" }}>
-                      <Button size="small" disabled={busy} onClick={() => openSaved(s.id, false)}>Open</Button>
+                      <Button size="small" disabled={busy} onClick={() => openSaved(s.id, false)}>View</Button>
                       <Button size="small" variant="contained" disabled={busy} onClick={() => openSaved(s.id, true)}>Download</Button>
-                      <IconButton size="small" aria-label={`Delete invoice ${s.number}`} onClick={() => deleteSaved(s)}><DeleteOutlineIcon fontSize="small" /></IconButton>
                     </Box>
                   </Box>
                 ))}
