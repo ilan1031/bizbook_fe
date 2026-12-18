@@ -7,9 +7,9 @@ import { ApiFailure, Usage, freeLogin, freeSignup, setFreeToken } from "../../se
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Sign up or sign in to a free account (email and password only). Separate from BizBooks sign-in.
+// Create a free account (email and password only) or sign in with a free account or a BizBooks account.
 export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSignedIn }: { open: boolean; onClose: () => void; onSignedIn: (me: Usage) => void; onBizBooksSignedIn: () => void }) {
-  const [tab, setTab] = useState<"up" | "in" | "biz">("up");
+  const [tab, setTab] = useState<"up" | "in">("up");
   const [otp, setOtp] = useState<{ session: string; text: string } | null>(null);
   const [code, setCode] = useState("");
   const [email, setEmail] = useState("");
@@ -30,23 +30,46 @@ export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSigned
     setOtp(null);
     onBizBooksSignedIn();
   };
-  const bizSubmit = async () => {
+  // Called with the BizBooks service's own refusal; true when the message is specific enough to show.
+  const specific = (err: any) => ["ACCOUNT_PENDING", "ACCOUNT_INACTIVE", "IP_NOT_ALLOWED", "MEMBER_DISABLED", "OTP_EXPIRED", "OTP_INVALID", "IP_LIMIT_REACHED"].includes(err?.code) || err?.status === 429;
+
+  // One sign-in form for everyone: a free account first, then a BizBooks account (no sign-up needed).
+  const signIn = async () => {
     const id = email.trim();
-    if (!id) return setError("Enter your BizBooks email or mobile number.");
-    if (!password) return setError("Enter your password.");
+    if (!id) return setError("Enter your email or mobile number.");
+    if (!otp && !password) return setError("Enter your password.");
     setBusy(true);
     try {
-      // A leftover expired token would make a wrong password look like an ended session.
-      localStorage.removeItem("token");
       if (otp) {
         const r = await apiService({ method: "POST", url: "/api/v1/user/verify-login-otp", data: { otp_session: otp.session, otp: code } });
-        finishBiz(r.data);
-      } else {
+        return finishBiz(r.data);
+      }
+      let freeError = "Email or password is not right.";
+      if (EMAIL_RE.test(id)) {
+        try {
+          const res = await freeLogin(id, password);
+          setFreeToken(res.token);
+          setPassword("");
+          setConfirm("");
+          return onSignedIn(res.me);
+        } catch (err) {
+          const e = err as ApiFailure;
+          if (e.status === 429 || (e.status && e.status >= 500)) return setError(e.message);
+          freeError = e.message || freeError;
+        }
+      }
+      // Not a free account: try the BizBooks account.
+      try {
+        // A leftover expired token would make a wrong password look like an ended session.
+        localStorage.removeItem("token");
         const r = await apiService({ method: "POST", url: "/api/v1/user/user-login", data: { email: id, password } });
         if (r.data?.otp_required) {
           setOtp({ session: r.data.otp_session, text: r.data.message || `Enter the 6-digit code sent ${r.data.sent_to ? `to ${r.data.sent_to}` : "to you"}.` });
           setCode("");
         } else finishBiz(r.data);
+      } catch (err: any) {
+        if (["OTP_EXPIRED", "OTP_INVALID", "IP_LIMIT_REACHED"].includes(err?.code)) setOtp(null);
+        setError(specific(err) ? err.message : freeError);
       }
     } catch (err: any) {
       if (["OTP_EXPIRED", "OTP_INVALID", "IP_LIMIT_REACHED"].includes(err?.code)) setOtp(null);
@@ -59,19 +82,15 @@ export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSigned
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (tab === "biz") return bizSubmit();
+    if (tab === "in") return signIn();
     if (!EMAIL_RE.test(email.trim())) return setError("Enter a valid email address.");
-    if (tab === "up") {
-      if (password.length < 10) return setError("Choose a password of at least 10 characters.");
-      if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return setError("The password needs at least one letter and one number.");
-      if (password !== confirm) return setError("The two passwords don't match.");
-      if (!agree) return setError("Please accept the Terms and the Privacy Policy to continue.");
-    } else if (!password) {
-      return setError("Enter your password.");
-    }
+    if (password.length < 10) return setError("Choose a password of at least 10 characters.");
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return setError("The password needs at least one letter and one number.");
+    if (password !== confirm) return setError("The two passwords don't match.");
+    if (!agree) return setError("Please accept the Terms and the Privacy Policy to continue.");
     setBusy(true);
     try {
-      const res = tab === "up" ? await freeSignup(email.trim(), password, agree) : await freeLogin(email.trim(), password);
+      const res = await freeSignup(email.trim(), password, agree);
       setFreeToken(res.token);
       setPassword("");
       setConfirm("");
@@ -91,12 +110,11 @@ export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSigned
           Filling in the invoice is free without an account. Your invoice stays on this page while you sign in.
         </Typography>
         <Tabs value={tab} onChange={(_, v) => { setTab(v); setError(""); setOtp(null); setCode(""); }} variant="fullWidth" sx={{ mt: 2, mb: 1 }}>
-          <Tab value="up" label="New free account" sx={{ fontSize: 12, minWidth: 0, px: 1 }} />
-          <Tab value="in" label="Free sign in" sx={{ fontSize: 12, minWidth: 0, px: 1 }} />
-          <Tab value="biz" label="BizBooks login" sx={{ fontSize: 12, minWidth: 0, px: 1 }} />
+          <Tab value="up" label="Create free account" />
+          <Tab value="in" label="Sign in" />
         </Tabs>
         <Box component="form" onSubmit={submit} noValidate sx={{ display: "grid", gap: 1.5, mt: 1 }}>
-          <TextField label={tab === "biz" ? "BizBooks email or mobile" : "Email"} type={tab === "biz" ? "text" : "email"} size="small" autoComplete={tab === "biz" ? "username" : "email"} value={email} onChange={(e) => setEmail(e.target.value)} inputProps={{ maxLength: 254 }} disabled={!!otp} fullWidth />
+          <TextField label={tab === "in" ? "Email or mobile" : "Email"} type={tab === "in" ? "text" : "email"} size="small" autoComplete={tab === "in" ? "username" : "email"} value={email} onChange={(e) => setEmail(e.target.value)} inputProps={{ maxLength: 254 }} disabled={!!otp} fullWidth />
           <TextField label="Password" type="password" size="small" autoComplete={tab === "up" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} disabled={!!otp} inputProps={{ maxLength: 128 }} helperText={tab === "up" ? "At least 10 characters, with a letter and a number" : undefined} fullWidth />
           {tab === "up" && (
             <>
@@ -111,19 +129,19 @@ export default function AuthDialog({ open, onClose, onSignedIn, onBizBooksSigned
               />
             </>
           )}
-          {tab === "biz" && otp && (
+          {tab === "in" && otp && (
             <>
               <Alert severity="info" sx={{ py: 0 }}>{otp.text}</Alert>
               <TextField label="6-digit code" size="small" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputProps={{ inputMode: "numeric", maxLength: 6 }} fullWidth />
             </>
           )}
           {error && <Alert severity="error" sx={{ py: 0 }}>{error}</Alert>}
-          <Button type="submit" variant="contained" disabled={busy || (tab === "biz" && !!otp && code.length !== 6)} fullWidth>{busy ? "Please wait…" : tab === "up" ? "Create account & continue" : tab === "biz" && otp ? "Verify & continue" : "Sign in & continue"}</Button>
+          <Button type="submit" variant="contained" disabled={busy || (tab === "in" && !!otp && code.length !== 6)} fullWidth>{busy ? "Please wait…" : tab === "up" ? "Create account & continue" : tab === "in" && otp ? "Verify & continue" : "Sign in & continue"}</Button>
         </Box>
         <Typography sx={{ fontSize: 12, color: "text.secondary", mt: 2 }}>
-          {tab === "biz"
-            ? "Use your BizBooks sign-in: there is no invoice limit, and nothing here is saved to your books."
-            : "A free account can create and download 3 invoices. It is separate from the full BizBooks app. Already use BizBooks? Choose “BizBooks login” above for no limit."}
+          {tab === "in"
+            ? "Already use BizBooks? Sign in with the same email or mobile and password: no sign-up needed, no invoice limit, and nothing here is saved to your books."
+            : "A free account can create and download 3 invoices. Already use BizBooks? Use the Sign in tab with your BizBooks login: no sign-up and no limit."}
         </Typography>
         <Box sx={{ textAlign: "center", mt: 1 }}>
           <Button size="small" onClick={onClose} disabled={busy}>Cancel</Button>
