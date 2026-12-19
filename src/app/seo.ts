@@ -6,6 +6,7 @@ export const ORGANIZATION = {
   "@id": "https://www.abielan.in/#organization",
   name: "Abielan Tech",
   url: "https://www.abielan.in",
+  sameAs: ["https://www.linkedin.com/company/abielan-technology", "https://www.instagram.com/abielantech"],
 };
 
 // Metadata for one public page: title, description, canonical address and share-card tags.

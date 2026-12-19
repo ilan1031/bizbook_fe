@@ -655,6 +655,15 @@ export default function Landing() {
               Abielan Tech
             </a>
           </span>
+          <span>
+            <a href="https://www.linkedin.com/company/abielan-technology" target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            {" · "}
+            <a href="https://www.instagram.com/abielantech" target="_blank" rel="noopener noreferrer">
+              Instagram
+            </a>
+          </span>
         </div>
         <p className={s.wordmark} aria-hidden="true">
           BizBooks
