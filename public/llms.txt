@@ -2,6 +2,16 @@
 
 > GST accounting and invoicing software for Indian businesses, made by Abielan Tech (https://www.abielan.in).
 
+BizBooks is online accounting software for businesses in India. It covers:
+
+- GST invoices, quotations, sales orders and payments received
+- Purchases, bills, expenses and vendors
+- Inventory, banking and payroll
+- GST returns, and files for e-invoices and e-way bills
+- Team members with roles, so each person sees only what their job needs
+
+It runs in a web browser; nothing needs installing.
+
 ## Free invoice generator
 
 https://bizbook.abielan.in/free-invoice

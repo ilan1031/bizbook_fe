@@ -3,6 +3,7 @@
 // app's own pages (/organisation/login and /organisation).
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { LANDING_FAQ } from "./faq";
 import s from "./landing.module.css";
 import { Icon, LogoMark } from "./Icons";
 import {
@@ -607,6 +608,23 @@ export default function Landing() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Common questions */}
+      <section id="faq" className={cx(s.sectionTight, s.container)}>
+        <div className={cx(s.heading, s.reveal)}>
+          <h2 className={s.h2}>Questions about BizBooks</h2>
+        </div>
+        <div className={cx(s.faq, s.reveal)}>
+          {LANDING_FAQ.map((item) => (
+            <details key={item.q}>
+              <summary>
+                <h3>{item.q}</h3>
+              </summary>
+              <p className={s.body}>{item.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 

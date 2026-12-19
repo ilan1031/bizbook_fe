@@ -1,4 +1,5 @@
 import LandingEntry from "../components/landing/LandingEntry";
+import { LANDING_FAQ } from "../components/landing/faq";
 import { ORGANIZATION, SITE_URL, jsonLd, pageMetadata } from "./seo";
 
 // The public landing page. Signed-in users are sent on to their first page by AuthGuard.
@@ -17,6 +18,8 @@ export const metadata = { ...page, verification: { google: "RnB8oLBQtZh7BQn7nxJY
 
 const STRUCTURED = jsonLd([
   ORGANIZATION,
+  { "@type": "WebSite", name: "BizBooks", alternateName: "BizBooks by Abielan", url: `${SITE_URL}/`, publisher: { "@id": ORGANIZATION["@id"] } },
+  { "@type": "FAQPage", mainEntity: LANDING_FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   { "@type": "SoftwareApplication", name: "BizBooks", url: `${SITE_URL}/`, description: DESCRIPTION, applicationCategory: "BusinessApplication", operatingSystem: "Any (web browser)", publisher: { "@id": ORGANIZATION["@id"] } },
 ]);
 
