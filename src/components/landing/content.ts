@@ -146,6 +146,16 @@ export const FOOTER_COLUMNS = [
     ],
   },
   {
+    title: "Free tools",
+    links: [
+      { label: "Quotation maker", href: "/quotation-maker" },
+      { label: "Estimate maker", href: "/estimate-maker" },
+      { label: "Proforma invoice", href: "/proforma-invoice-generator" },
+      { label: "Bill generator", href: "/bill-generator" },
+      { label: "GST invoice format", href: "/gst-invoice-format" },
+    ],
+  },
+  {
     title: "Account",
     links: [
       { label: "Sign in", href: SIGN_IN },

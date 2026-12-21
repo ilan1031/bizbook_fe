@@ -1,5 +1,6 @@
 import React from "react";
 import { FAQ, STEPS } from "./content";
+import OtherTools from "./OtherTools";
 import s from "./freeInvoice.module.css";
 
 // Plain server-rendered text below the generator, readable without running the app.
@@ -35,6 +36,7 @@ export default function SeoContent() {
           </details>
         ))}
       </section>
+      <OtherTools current="/free-invoice" />
     </div>
   );
 }

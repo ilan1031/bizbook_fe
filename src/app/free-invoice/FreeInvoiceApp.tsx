@@ -16,6 +16,7 @@ import {
 import InvoiceDocument, { DOC_WIDTH } from "./InvoiceDocument";
 import AuthDialog from "./AuthDialog";
 import f from "./freeInvoice.module.css";
+import { TOOL_PAGES, type ToolVariant } from "./tools";
 import { LogoMark } from "../../components/landing/Icons";
 import {
   COLORS, GST_RATES, Invoice, MAX_EXTRA, MAX_LINES, Party, STATES, amountInWords, emptyLine, newInvoice, reviveInvoice, rupees, taxKind, totals,
@@ -93,7 +94,20 @@ function DesignPicker({ inv, set }: { inv: Invoice; set: <K extends keyof Invoic
   );
 }
 
-export default function FreeInvoiceApp({ children }: { children?: React.ReactNode }) {
+// Titles the pages start documents with ("Invoice", "Quotation", "Bill" …).
+const PRESET_TITLES = [newInvoice().title, ...TOOL_PAGES.map((t) => t.docTitle)];
+
+// What /free-invoice shows. The quotation, estimate, proforma and bill pages pass their own.
+const INVOICE_VARIANT: ToolVariant = {
+  docTitle: "",
+  h1: "Free online invoice generator",
+  h1Accent: "with GST",
+  lead: "Add your details, pick a template and download a professional PDF. CGST, SGST and IGST are worked out for you and the amount is written in words.",
+  toolName: "Invoice generator",
+  cta: "Create free invoice ↓",
+};
+
+export default function FreeInvoiceApp({ children, variant = INVOICE_VARIANT }: { children?: React.ReactNode; variant?: ToolVariant }) {
   const [inv, setInv] = useState<Invoice>(() => ({ ...newInvoice(), invoiceDate: "", dueDate: "" })); // dates are filled in after mount (the server and browser may disagree on "today")
   const [serverId, setServerId] = useState<string>("");
   const [savedSig, setSavedSig] = useState<string>("");
@@ -117,25 +131,32 @@ export default function FreeInvoiceApp({ children }: { children?: React.ReactNod
   const previewWrap = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.8);
 
+  // A blank document, titled for this page.
+  const fresh = useCallback((): Invoice => ({ ...newInvoice(), ...(variant.docTitle ? { title: variant.docTitle } : {}) }), [variant.docTitle]);
+
   // ----- the draft lives in this browser -----
   useEffect(() => {
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
         const d = JSON.parse(raw);
-        setInv(reviveInvoice(d.invoice));
+        const draft = reviveInvoice(d.invoice);
+        // A draft still carrying a ready-made title takes this page's title: opening the bill
+        // generator turns a "Quotation" draft into a "Bill". A title the person typed is kept.
+        if (variant.docTitle && PRESET_TITLES.includes(draft.title)) draft.title = variant.docTitle;
+        setInv(draft);
         setServerId(typeof d.serverId === "string" ? d.serverId : "");
         setSavedSig(typeof d.savedSig === "string" ? d.savedSig : "");
         setServerCounted(d.serverCounted === true);
       } else {
-        setInv(newInvoice());
+        setInv(fresh());
       }
     } catch {
-      setInv(newInvoice());
+      setInv(fresh());
       // An unreadable draft is ignored.
     }
     setLoaded(true);
-  }, []);
+  }, [fresh, variant.docTitle]);
   useEffect(() => {
     if (!loaded) return;
     const h = setTimeout(() => {
@@ -356,8 +377,8 @@ export default function FreeInvoiceApp({ children }: { children?: React.ReactNod
   };
 
   const startNew = (skipConfirm?: boolean) => {
-    if (!skipConfirm && !window.confirm("Start a new, empty invoice? The current form will be cleared.")) return;
-    setInv(newInvoice());
+    if (!skipConfirm && !window.confirm("Start a new, empty document? The current form will be cleared.")) return;
+    setInv(fresh());
     setServerId("");
     setSavedSig("");
     setServerCounted(false);
@@ -516,18 +537,18 @@ export default function FreeInvoiceApp({ children }: { children?: React.ReactNod
   return (
     <Box className={f.root} sx={{ bgcolor: "#fff", minHeight: "100vh" }}>
       <Box component="header" sx={{ bgcolor: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)", borderBottom: "1px solid #E3EEE3", boxShadow: "0 2px 12px rgba(24,124,25,.08)", px: { xs: 1.5, md: 4 }, py: 1, display: "flex", alignItems: "center", gap: { xs: 1, md: 2 }, position: "sticky", top: 0, zIndex: 10 }}>
-        <MuiLink href="/" underline="none" aria-label="BizBooks home" className={f.heading} sx={{ display: "flex", alignItems: "center", gap: 1.25, color: "#1E293B", fontSize: 24 }}>
+        <MuiLink href="/" underline="none" aria-label="BizBooks home" className={f.heading} sx={{ display: "flex", alignItems: "center", gap: { xs: 0.75, sm: 1.25 }, color: "#1E293B", fontSize: { xs: 20, sm: 24 }, whiteSpace: "nowrap", flexShrink: 0 }}>
           <LogoMark size={36} />
           BizBooks
         </MuiLink>
         <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", gap: 0.5, ml: 2, fontSize: 14, fontWeight: 600 }}>
-          <Box sx={{ px: 1.5, py: 0.75, borderRadius: 99, bgcolor: "#EAF5EA", color: GREEN }}>Free invoice generator</Box>
+          <Box sx={{ px: 1.5, py: 0.75, borderRadius: 99, bgcolor: "#EAF5EA", color: GREEN }}>{variant.docTitle ? variant.toolName : "Free invoice generator"}</Box>
           <MuiLink href="/" underline="none" sx={{ px: 1.5, py: 0.75, borderRadius: 99, color: "#4A5A4C", "&:hover": { bgcolor: "#F3F8F3" } }}>About BizBooks</MuiLink>
         </Box>
         <Box sx={{ flex: 1 }} />
-        {pill && <Chip label={pill} size="small" sx={{ bgcolor: "#EAF5EA", color: GREEN, fontWeight: 700, border: "1px solid #CDE6CD", maxWidth: { xs: 150, sm: "none" }, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }} />}
-        {mode === "visitor" && <Button size="small" variant="contained" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} onClick={() => { setPending(null); setAuthOpen(true); }}>Sign in</Button>}
-        {(mode === "free" || mode === "main") && <Button size="small" variant="outlined" sx={{ borderRadius: 99, px: 2.5, fontWeight: 700 }} onClick={signOutFree}>Sign out</Button>}
+        {pill && <Chip label={pill} size="small" sx={{ bgcolor: "#EAF5EA", color: GREEN, fontWeight: 700, border: "1px solid #CDE6CD", minWidth: 0, maxWidth: { xs: 128, sm: "none" }, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }} />}
+        {mode === "visitor" && <Button size="small" variant="contained" sx={{ borderRadius: 99, px: { xs: 1.75, sm: 2.5 }, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }} onClick={() => { setPending(null); setAuthOpen(true); }}>Sign in</Button>}
+        {(mode === "free" || mode === "main") && <Button size="small" variant="outlined" sx={{ borderRadius: 99, px: { xs: 1.75, sm: 2.5 }, fontWeight: 700, whiteSpace: "nowrap", flexShrink: 0 }} onClick={signOutFree}>Sign out</Button>}
         
       </Box>
 
@@ -542,10 +563,10 @@ export default function FreeInvoiceApp({ children }: { children?: React.ReactNod
           <Box sx={{ textAlign: { xs: "center", md: "left" } }}>
             <Chip label="100% free · no card needed" size="small" sx={{ bgcolor: "rgba(255,255,255,.18)", color: "#fff", fontWeight: 600, mb: 2 }} />
             <Typography component="h1" className={f.heading} sx={{ fontSize: { xs: 32, md: 50 }, fontWeight: 800, lineHeight: 1.12 }}>
-              Free online invoice generator <Box component="span" sx={{ color: "#C4ED53" }}>with GST</Box>
+              {variant.h1} <Box component="span" sx={{ color: "#C4ED53" }}>{variant.h1Accent}</Box>
             </Typography>
             <Typography sx={{ fontSize: { xs: 15, md: 18 }, opacity: 0.95, maxWidth: 560, mt: 2, mx: { xs: "auto", md: 0 } }}>
-              Add your details, pick a template and download a professional PDF. CGST, SGST and IGST are worked out for you and the amount is written in words.
+              {variant.lead}
             </Typography>
             <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", justifyContent: { xs: "center", md: "flex-start" }, mt: 2.5 }}>
               {["GST ready", "Amount in words", "3 templates", "PDF in seconds"].map((f) => (
@@ -554,15 +575,15 @@ export default function FreeInvoiceApp({ children }: { children?: React.ReactNod
                 </Box>
               ))}
             </Box>
-            <Button variant="contained" size="large" sx={{ mt: 3.5, bgcolor: "#C4ED53", color: "#0C3D0E", fontWeight: 800, px: 4, boxShadow: "0 6px 18px rgba(0,0,0,.25)", "&:hover": { bgcolor: "#D5F57E" } }} onClick={() => formTop.current?.scrollIntoView({ behavior: "smooth" })}>Create free invoice ↓</Button>
-            <Typography sx={{ fontSize: 13, opacity: 0.85, mt: 1.5 }}>3 free invoices with a free account · Made by Abielan Tech</Typography>
+            <Button variant="contained" size="large" sx={{ mt: 3.5, bgcolor: "#C4ED53", color: "#0C3D0E", fontWeight: 800, px: 4, boxShadow: "0 6px 18px rgba(0,0,0,.25)", "&:hover": { bgcolor: "#D5F57E" } }} onClick={() => formTop.current?.scrollIntoView({ behavior: "smooth" })}>{variant.cta}</Button>
+            <Typography sx={{ fontSize: 13, opacity: 0.85, mt: 1.5 }}>3 free {variant.docTitle ? "documents" : "invoices"} with a free account · Made by Abielan Tech</Typography>
           </Box>
 
           {/* a small invoice drawn in CSS */}
           <Box aria-hidden sx={{ position: "relative", display: { xs: "none", md: "block" }, height: 360 }}>
             <Box sx={{ position: "absolute", right: 20, top: 0, width: 300, bgcolor: "#fff", color: "#1E293B", borderRadius: 2, p: 2.5, transform: "rotate(3deg)", boxShadow: "0 24px 50px rgba(0,0,0,.35)" }}>
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
-                <Typography sx={{ fontWeight: 800, color: GREEN, letterSpacing: 1 }}>INVOICE</Typography>
+                <Typography sx={{ fontWeight: 800, color: GREEN, letterSpacing: 1 }}>{(variant.docTitle || "Invoice").toUpperCase()}</Typography>
                 <Typography sx={{ fontSize: 11, color: "#777" }}>INV-0001</Typography>
               </Box>
               <Box sx={{ height: 3, bgcolor: GREEN, mb: 1.5 }} />
@@ -590,7 +611,7 @@ export default function FreeInvoiceApp({ children }: { children?: React.ReactNod
       </Box>
 
       <Box ref={formTop} sx={{ maxWidth: 1120, mx: "auto", px: { xs: 1.5, md: 3 }, py: { xs: 3, md: 4 }, scrollMarginTop: 70 }}>
-        <Typography component="h2" className={f.heading} sx={{ textAlign: "center", fontSize: { xs: 22, md: 30 }, fontWeight: 600, mb: 2 }}>Invoice generator <Typography component="span" sx={{ color: "text.secondary", fontSize: { xs: 14, md: 18 }, fontWeight: 400 }}>(add details, choose a look, download)</Typography></Typography>
+        <Typography component="h2" className={f.heading} sx={{ textAlign: "center", fontSize: { xs: 22, md: 30 }, fontWeight: 600, mb: 2 }}>{variant.toolName} <Typography component="span" sx={{ color: "text.secondary", fontSize: { xs: 14, md: 18 }, fontWeight: 400 }}>(add details, choose a look, download)</Typography></Typography>
         {stepper}
 
         {mode === "free" && usage && usage.remaining === 0 && !serverCounted && (

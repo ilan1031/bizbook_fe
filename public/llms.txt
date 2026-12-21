@@ -23,6 +23,14 @@ https://bizbook.abielan.in/free-invoice
 - BizBooks users sign in with their BizBooks login and have no invoice limit.
 - Downloaded invoices can be downloaded again, but not edited or deleted.
 
+The same generator, opened for one document type:
+
+- Quotation maker: https://bizbook.abielan.in/quotation-maker
+- Estimate maker: https://bizbook.abielan.in/estimate-maker
+- Proforma invoice generator: https://bizbook.abielan.in/proforma-invoice-generator
+- Bill generator: https://bizbook.abielan.in/bill-generator
+- GST invoice format, with the fields a tax invoice must show: https://bizbook.abielan.in/gst-invoice-format
+
 ## Pages
 
 - Home: https://bizbook.abielan.in/

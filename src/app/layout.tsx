@@ -21,6 +21,7 @@ import { HelpHost } from "./common/helpAndSupport/HelpAndSupport";
 import { ThemeProvider } from "@mui/material/styles";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v15-appRouter";
 import theme from "./theme"; // adjust path if needed
+import { TOOL_PATHS } from "./free-invoice/tools";
 
 export default function RootLayout({ children }: any) {
   const [loading, setLoading] = useState<boolean>(true);
@@ -66,7 +67,8 @@ export default function RootLayout({ children }: any) {
     ["/organisation", "/organisation/organisationsetuppage", "/organisation/login", "/organization-list", "/team/accept-invite", "/connect-app"].includes(pathname) ||
     pathname.startsWith("/legal/") ||
     // The free invoice generator is a public, full-screen page of its own.
-    pathname === "/free-invoice";
+    pathname === "/free-invoice" ||
+    TOOL_PATHS.includes(pathname);
   // How far the content area starts from the left edge of the window (0 below
   // 900px, where the sidebar is a slide-out menu). Bottom action bars
   // (position: fixed) use it so they end at the window's right edge.
@@ -138,7 +140,7 @@ export default function RootLayout({ children }: any) {
               <ViewAsBanner />
               <ServerActivity />
               {isPortal ? children : <AuthGuard>{children}</AuthGuard>}
-              {!pathname.startsWith("/legal/") && !isLanding && pathname !== "/free-invoice" && <PoweredBy />}
+              {!pathname.startsWith("/legal/") && !isLanding && pathname !== "/free-invoice" && !TOOL_PATHS.includes(pathname) && <PoweredBy />}
             </SnackbarProvider>
           </Box>
         </Box>

@@ -7,6 +7,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import HourglassEmptyOutlinedIcon from "@mui/icons-material/HourglassEmptyOutlined";
 import CloudOffOutlinedIcon from "@mui/icons-material/CloudOffOutlined";
 import { usePermissions } from "./PermissionProvider";
+import { TOOL_PATHS } from "../app/free-invoice/tools";
 import { endSession, isSessionEndingResponse, SIGN_OUT_REASONS, signOutReason } from "./axiosService";
 
 // Loading the account failed. Only a rejected token ends the session; a
@@ -16,9 +17,9 @@ const sessionRejected = (error) =>
   Boolean(error) && isSessionEndingResponse(error.httpStatus, error);
 
 // "/" is the public landing page; a signed-in user who opens it is sent to their first page.
-const PUBLIC_ROUTES = ["/", "/organisation", "/organisation/login", "/team/accept-invite", "/legal/terms", "/legal/privacy", "/free-invoice", "/connect-app"];
+const PUBLIC_ROUTES = ["/", "/organisation", "/organisation/login", "/team/accept-invite", "/legal/terms", "/legal/privacy", "/free-invoice", ...TOOL_PATHS, "/connect-app"];
 // Pages anyone may open, signed in or not (a signed-in person can still follow an invite link).
-const OPEN_TO_ANYONE = ["/team/accept-invite", "/legal/terms", "/legal/privacy", "/free-invoice", "/connect-app"];
+const OPEN_TO_ANYONE = ["/team/accept-invite", "/legal/terms", "/legal/privacy", "/free-invoice", ...TOOL_PATHS, "/connect-app"];
 
 function Notice({ icon: Icon, title, text, action }: any) {
   return (

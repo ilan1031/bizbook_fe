@@ -1405,8 +1405,8 @@
 }
 .footerCols {
   display: grid;
-  grid-template-columns: repeat(3, minmax(130px, auto));
-  gap: 60px;
+  grid-template-columns: repeat(4, minmax(130px, auto));
+  gap: 48px;
 }
 .footerHead {
   color: var(--muted);
