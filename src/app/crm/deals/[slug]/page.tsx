@@ -17,6 +17,9 @@ import DotLoader from "../../../../components/DotLoader";
 
 const timelineLabel = (item: TimelineItem) => {
   if (item.kind === "email") return `Email: ${item.subject || "(no subject)"}`;
+  // Mail copied from the shared info@ mailbox.
+  if (item.kind === "message" && item.channel === "email")
+    return `${item.direction === "inbound" ? "Email received" : "Email sent"}: ${item.subject || "(no subject)"}`;
   if (item.kind === "message") return `${item.channel === "whatsapp" ? "WhatsApp" : "In-app"} message`;
   if (item.type === "stage_change") return "Stage change";
   if (item.type === "ai_agent_action") return "AI agent";
