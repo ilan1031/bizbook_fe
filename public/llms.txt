@@ -1,6 +1,6 @@
 # BizBooks
 
-> GST accounting and invoicing software for Indian businesses, made by Abielan Tech (https://www.abielan.in).
+> GST accounting and invoicing software for Indian businesses, made by Abielan Technology, also called Abielan or Abielan Tech (https://www.abielan.in), a software company in Coimbatore, India.
 
 BizBooks is online accounting software for businesses in India. It covers:
 

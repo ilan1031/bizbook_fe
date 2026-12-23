@@ -4,9 +4,17 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://bizbook.ab
 export const ORGANIZATION = {
   "@type": "Organization",
   "@id": "https://www.abielan.in/#organization",
-  name: "Abielan Tech",
-  url: "https://www.abielan.in",
-  sameAs: ["https://www.linkedin.com/company/abielan-technology", "https://www.instagram.com/abielantech"],
+  name: "Abielan Technology",
+  alternateName: ["Abielan", "Abielan Tech"],
+  url: "https://www.abielan.in/",
+  sameAs: [
+    "https://www.linkedin.com/company/abielan-technology",
+    "https://www.instagram.com/abielantech",
+    "https://github.com/abielan-technology",
+    "https://www.youtube.com/@abielantech",
+    "https://www.crunchbase.com/organization/abielan-technology",
+    "https://clutch.co/profile/abielan-technology",
+  ],
 };
 
 // Metadata for one public page: title, description, canonical address and share-card tags.
