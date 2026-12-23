@@ -15,6 +15,11 @@ export const ORGANIZATION = {
     "https://www.crunchbase.com/organization/abielan-technology",
     "https://clutch.co/profile/abielan-technology",
   ],
+  brand: [
+    { "@type": "Brand", name: "Abielan", url: "https://www.abielan.in/" },
+    { "@type": "Brand", name: "BizBooks", url: "https://bizbook.abielan.in" },
+    { "@type": "Brand", name: "Amai", url: "https://amai.abielan.in" },
+  ],
 };
 
 // Metadata for one public page: title, description, canonical address and share-card tags.

@@ -36,3 +36,9 @@ The same generator, opened for one document type:
 - [Home](https://bizbook.abielan.in/)
 - [Terms](https://bizbook.abielan.in/legal/terms)
 - [Privacy](https://bizbook.abielan.in/legal/privacy)
+
+## Made by Abielan
+
+- [Abielan](https://www.abielan.in): the company that makes BizBooks
+- [BizBooks on the Abielan site](https://www.abielan.in/bizbooks)
+- [Amai](https://amai.abielan.in): event management software, also by Abielan

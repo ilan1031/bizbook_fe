@@ -4,9 +4,9 @@ import { ORGANIZATION, SITE_URL, jsonLd, pageMetadata } from "./seo";
 
 // The public landing page. Signed-in users are sent on to their first page by AuthGuard.
 const DESCRIPTION =
-  "GST accounting software for Indian MSMEs: invoices, quotations, purchases, inventory, banking, payroll, GST returns, e-invoice and e-way bill files. Includes a free invoice generator.";
+  "BizBooks by Abielan is GST accounting software for Indian businesses: invoices, purchases, inventory, banking, payroll and GST returns. Free invoice generator.";
 
-const page = pageMetadata("/", "BizBooks | GST Accounting & Invoicing Software for Indian Businesses", DESCRIPTION, [
+const page = pageMetadata("/", "BizBooks by Abielan | GST Accounting & Invoicing Software for India", DESCRIPTION, [
   "GST accounting software",
   "GST invoice software India",
   "free invoice generator",
@@ -20,7 +20,7 @@ const STRUCTURED = jsonLd([
   ORGANIZATION,
   { "@type": "WebSite", name: "BizBooks", alternateName: "BizBooks by Abielan", url: `${SITE_URL}/`, publisher: { "@id": ORGANIZATION["@id"] } },
   { "@type": "FAQPage", mainEntity: LANDING_FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
-  { "@type": "SoftwareApplication", name: "BizBooks", url: `${SITE_URL}/`, description: DESCRIPTION, applicationCategory: "BusinessApplication", operatingSystem: "Any (web browser)", publisher: { "@id": ORGANIZATION["@id"] } },
+  { "@type": "SoftwareApplication", "@id": `${SITE_URL}/#app`, name: "BizBooks", alternateName: "BizBooks by Abielan", sameAs: "https://www.abielan.in/bizbooks", url: `${SITE_URL}/`, description: DESCRIPTION, applicationCategory: "BusinessApplication", operatingSystem: "Any (web browser)", publisher: { "@id": ORGANIZATION["@id"] } },
 ]);
 
 export default function Home() {

@@ -674,6 +674,10 @@ export default function Landing() {
             <a href="https://www.abielan.in" target="_blank" rel="noopener noreferrer">
               Abielan Tech
             </a>
+            {" · Also by Abielan: "}
+            <a href="https://amai.abielan.in" target="_blank" rel="noopener noreferrer">
+              Amai events
+            </a>
           </span>
           <span>
             <a href="https://www.linkedin.com/company/abielan-technology" target="_blank" rel="noopener noreferrer">
