@@ -333,7 +333,7 @@
 }
 .sample {
   font-size: 12px;
-  color: var(--muted);
+  color: #475569; /* --muted is too faint on the bar's grey */
 }
 /* The dashboard picture scales with its frame: every size inside is a multiple of
    --u (1px at a 1200px-wide frame), so it keeps its proportions at any window

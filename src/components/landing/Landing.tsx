@@ -447,6 +447,7 @@ export default function Landing() {
     <div className={s.page} ref={root}>
       <Nav />
 
+      <main>
       {/* Hero */}
       <section className={s.hero}>
         <div className={cx(s.container, s.heroInner)}>
@@ -500,7 +501,7 @@ export default function Landing() {
               <span className={s.iconBadge}>
                 <Icon name={f.icon} size={20} />
               </span>
-              <h4 className={s.h4}>{f.title}</h4>
+              <h3 className={s.h4}>{f.title}</h3>
               <p className={s.body}>{f.text}</p>
             </article>
           ))}
@@ -603,7 +604,7 @@ export default function Landing() {
             {TEAM_FEATURES.map((f, i) => (
               <article key={f.title} className={cx(s.teamCard, s.reveal)}>
                 <TeamMock index={i} />
-                <h4 className={s.h5}>{f.title}</h4>
+                <h3 className={s.h5}>{f.title}</h3>
                 <p className={s.body}>{f.text}</p>
               </article>
             ))}
@@ -643,6 +644,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      </main>
 
       <footer className={cx(s.footer, s.container)}>
         <div className={s.footerTop}>

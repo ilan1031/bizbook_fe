@@ -1,6 +1,6 @@
 # BizBooks
 
-> GST accounting and invoicing software for Indian businesses, made by Abielan Technology, also called Abielan or Abielan Tech (https://www.abielan.in), a software company in Coimbatore, India.
+> GST accounting and invoicing software for Indian businesses, made by Abielan Technology, also called Abielan or Abielan Tech ([www.abielan.in](https://www.abielan.in)), a software company in Coimbatore, India.
 
 BizBooks is online accounting software for businesses in India. It covers:
 
@@ -14,7 +14,7 @@ It runs in a web browser; nothing needs installing.
 
 ## Free invoice generator
 
-https://bizbook.abielan.in/free-invoice
+[Free GST invoice generator](https://bizbook.abielan.in/free-invoice)
 
 - Makes GST invoices, proforma invoices, quotations and estimates in Indian rupees, as PDF.
 - Calculates CGST + SGST or IGST, writes the total in words, supports HSN/SAC codes, discounts, extra charges, logo, bank details and signature.
@@ -25,14 +25,14 @@ https://bizbook.abielan.in/free-invoice
 
 The same generator, opened for one document type:
 
-- Quotation maker: https://bizbook.abielan.in/quotation-maker
-- Estimate maker: https://bizbook.abielan.in/estimate-maker
-- Proforma invoice generator: https://bizbook.abielan.in/proforma-invoice-generator
-- Bill generator: https://bizbook.abielan.in/bill-generator
-- GST invoice format, with the fields a tax invoice must show: https://bizbook.abielan.in/gst-invoice-format
+- [Quotation maker](https://bizbook.abielan.in/quotation-maker)
+- [Estimate maker](https://bizbook.abielan.in/estimate-maker)
+- [Proforma invoice generator](https://bizbook.abielan.in/proforma-invoice-generator)
+- [Bill generator](https://bizbook.abielan.in/bill-generator)
+- [GST invoice format, with the fields a tax invoice must show](https://bizbook.abielan.in/gst-invoice-format)
 
 ## Pages
 
-- Home: https://bizbook.abielan.in/
-- Terms: https://bizbook.abielan.in/legal/terms
-- Privacy: https://bizbook.abielan.in/legal/privacy
+- [Home](https://bizbook.abielan.in/)
+- [Terms](https://bizbook.abielan.in/legal/terms)
+- [Privacy](https://bizbook.abielan.in/legal/privacy)
